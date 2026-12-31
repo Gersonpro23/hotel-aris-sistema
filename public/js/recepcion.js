@@ -23,8 +23,34 @@ export function renderReceptionView(ctx) {
   }
 
   const container = document.getElementById('reception-sections-container');
+  const totalIngSoles = ingresos.reduce((acc, x) => acc + (Number(x.rate) || 0), 0);
+  const totalSalSoles = salidas.reduce((acc, x) => acc + (Number(x.rate) || 0), 0);
 
   container.innerHTML = `
+    <div class="reception-kpi-row">
+      <div class="stat-tile" style="cursor:default;">
+        <div class="stat-meta">
+          <span class="stat-label"><span class="stat-dot" style="background:#147948"></span>Ingresos del Día</span>
+          <span class="stat-sub">Tarifa ref.: ${formatMoneyAlways(totalIngSoles)}</span>
+        </div>
+        <span class="stat-value">${ingresos.length}</span>
+      </div>
+      <div class="stat-tile" style="cursor:default;">
+        <div class="stat-meta">
+          <span class="stat-label"><span class="stat-dot" style="background:#D97706"></span>Salidas / Check-Out</span>
+          <span class="stat-sub">Tarifa ref.: ${formatMoneyAlways(totalSalSoles)}</span>
+        </div>
+        <span class="stat-value">${salidas.length}</span>
+      </div>
+      <div class="stat-tile" style="cursor:default;">
+        <div class="stat-meta">
+          <span class="stat-label"><span class="stat-dot" style="background:#1D4ED8"></span>Cambios de Habitación</span>
+          <span class="stat-sub">Traslados con motivo</span>
+        </div>
+        <span class="stat-value">${cambios.length}</span>
+      </div>
+    </div>
+
     <!-- SECCIÓN 1: INGRESO -->
     <div class="panel" style="margin-bottom:0;">
       <div class="panel-header">

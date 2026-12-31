@@ -1,7 +1,7 @@
 {
   "name": "hotel-aris-iii-sistema",
   "productName": "Hotel Aris III - Sistema de Control",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Sistema de Administración y Control Hotelero para Hotel Aris III (Rooming List, Reporte de Recepción y Kárdex de Bebidas por Turno)",
   "main": "electron/main.js",
   "author": "Hotel Aris E.I.R.LTDA.",

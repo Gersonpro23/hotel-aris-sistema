@@ -5,10 +5,11 @@ import { renderReceptionView, openManualReceptionModal, initReceptionForm } from
 import { renderBeveragesView, initBeverageToolbar, ensureDayBeverages } from './bebidas.js';
 import { renderMaintenanceView } from './maintenance.js';
 import { printActiveModuleSheet } from './printOfficial.js';
+import { initAuthFlow } from './auth.js';
 
 const ctx = {
   db: null,
-  appInfo: { version: '1.0.0', isElectron: false },
+  appInfo: { version: '1.1.0', isElectron: false },
   pendingUpdate: null,
   ui: {
     activeTab: 'rooming',
@@ -21,11 +22,14 @@ const ctx = {
   replaceDb(newDb) {
     ctx.db = newDb;
   },
+  async persistSilent() {
+    await Backend.saveDb(ctx.db);
+  },
   async persistAndRender(toastMessage = '') {
     const pill = document.getElementById('save-status-pill');
     if (pill) pill.textContent = '● Guardando...';
     await Backend.saveDb(ctx.db);
-    if (pill) pill.textContent = '● Guardado local';
+    if (pill) pill.textContent = '● Guardado';
     ctx.renderAll();
     if (toastMessage) showToast(toastMessage);
   },
@@ -43,7 +47,10 @@ const ctx = {
 
 function syncHeaderControls() {
   const { db, appInfo } = ctx;
-  document.getElementById('app-version-chip').textContent = `v${appInfo.version || '1.0.0'}`;
+  const verStr = `v${appInfo.version || '1.1.0'}`;
+  document.getElementById('app-version-chip').textContent = verStr;
+  const loginVer = document.getElementById('login-version-chip');
+  if (loginVer) loginVer.textContent = verStr;
 
   const dateInput = document.getElementById('active-date-input');
   if (dateInput.value !== db.settings.activeDate) {
@@ -102,7 +109,6 @@ function openLiveUpdateModal(updateInfo) {
     : ['Mejoras de mantenimiento y estabilidad del sistema.'];
   notesUl.innerHTML = notes.map((n) => `<li style="margin-bottom:4px;">${n}</li>`).join('');
 
-  // Resetear barra de progreso
   document.getElementById('upd-progress-section').hidden = true;
   document.getElementById('upd-progress-bar').style.width = '0%';
   document.getElementById('upd-progress-pct').textContent = '0%';
@@ -119,7 +125,7 @@ function snoozeLiveUpdate() {
     const badgeBtn = document.getElementById('pending-update-btn');
     document.getElementById('pending-update-ver').textContent = `v${ctx.pendingUpdate.latestVersion}`;
     badgeBtn.hidden = false;
-    showToast(`Actualización v${ctx.pendingUpdate.latestVersion} pospuesta. Puedes instalarla desde el aviso superior cuando desees.`);
+    showToast(`Actualización v${ctx.pendingUpdate.latestVersion} pospuesta. Puedes instalarla cuando desees.`);
   }
 }
 
@@ -136,11 +142,9 @@ async function applyLiveUpdateNow() {
   btnNow.disabled = true;
   progressBox.hidden = false;
 
-  // Crear respaldo preventivo automático antes de actualizar
   progressLbl.textContent = 'Creando respaldo de seguridad local...';
   await Backend.createBackup(`pre-update-v${upd.latestVersion}`).catch(() => {});
 
-  // Modo simulación interactiva para demostración en vivo
   if (upd.simulated) {
     progressLbl.textContent = `Descargando paquete Hotel Aris III v${upd.latestVersion}...`;
     let pct = 0;
@@ -164,14 +168,12 @@ async function applyLiveUpdateNow() {
     return;
   }
 
-  // Modo Electron empaquetado con electron-updater nativo
   if (upd.nativeInstaller && Backend.isElectron) {
     progressLbl.textContent = `Descargando actualización v${upd.latestVersion}...`;
     const res = await Backend.startUpdateDownload();
-    if (res.ok) return; // Los eventos 'download-progress' y 'update-downloaded' completarán el flujo
+    if (res.ok) return;
   }
 
-  // Si hay URL directa del instalador (.exe en GitHub Releases / servidor propio)
   if (upd.downloadUrl) {
     progressBar.style.width = '100%';
     progressPct.textContent = '100%';
@@ -203,7 +205,7 @@ async function triggerUpdateCheck(options = { manual: false, simulate: false }) 
       if (res?.source === 'error') {
         showToast(`No se pudo consultar el servidor de actualizaciones: ${res.error}`);
       } else if (res?.source === 'unconfigured') {
-        showToast(`Estás en la última versión local (v${ctx.appInfo.version}). Configura tu usuario/repo de GitHub o URL JSON para publicar actualizaciones remotas.`);
+        showToast(`Estás en la última versión local (v${ctx.appInfo.version}).`);
       } else {
         showToast(`El sistema está actualizado (v${ctx.appInfo.version}).`);
       }
@@ -216,12 +218,10 @@ async function triggerUpdateCheck(options = { manual: false, simulate: false }) 
 }
 
 function bindGlobalEvents() {
-  // Navegación de pestañas
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // Cambio de fecha operativa
   document.getElementById('active-date-input').addEventListener('change', async (e) => {
     if (!e.target.value) return;
     ctx.db.settings.activeDate = e.target.value;
@@ -229,7 +229,6 @@ function bindGlobalEvents() {
     await ctx.persistAndRender(`Fecha operativa cambiada a ${e.target.value}`);
   });
 
-  // Cambio de Turno A / B / C
   document.querySelectorAll('.shift-pill').forEach((btn) => {
     btn.addEventListener('click', async () => {
       ctx.db.settings.activeShift = btn.dataset.shift;
@@ -237,7 +236,6 @@ function bindGlobalEvents() {
     });
   });
 
-  // Cambio de recepcionista en barra superior
   document.getElementById('active-receptionist-input').addEventListener('change', async (e) => {
     const val = e.target.value.trim().toUpperCase();
     const sh = ctx.db.settings.activeShift || 'A';
@@ -254,7 +252,6 @@ function bindGlobalEvents() {
     await ctx.persistAndRender(`Recepcionista de Turno "${sh}": ${val}`);
   });
 
-  // Filtros del Rooming List
   document.getElementById('room-search-input').addEventListener('input', (e) => {
     ctx.ui.searchQuery = e.target.value;
     renderRoomingView(ctx);
@@ -304,7 +301,6 @@ function bindGlobalEvents() {
     await ctx.persistAndRender(`${dirtyRooms.length} habitaciones marcadas como DISPONIBLES (Limpias)`);
   });
 
-  // Botón rápido de Check-In e Impresión Oficial
   document.getElementById('btn-quick-checkin').addEventListener('click', () => {
     const firstFree = ctx.db.rooms.find((r) => r.status === 'DISPONIBLE') || ctx.db.rooms[0];
     openRoomModal(ctx, firstFree.number, 'checkin');
@@ -314,7 +310,6 @@ function bindGlobalEvents() {
     printActiveModuleSheet(ctx);
   });
 
-  // Botones manuales del Reporte de Recepción
   document.getElementById('recepcion-shift-filter').addEventListener('change', (e) => {
     ctx.ui.recepcionShiftFilter = e.target.value;
     renderReceptionView(ctx);
@@ -323,7 +318,6 @@ function bindGlobalEvents() {
   document.getElementById('btn-add-salida-manual').addEventListener('click', () => openManualReceptionModal(ctx, 'salidas'));
   document.getElementById('btn-add-cambio-manual').addEventListener('click', () => openManualReceptionModal(ctx, 'cambios'));
 
-  // Cerrar modales
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.getElementById(btn.dataset.closeModal).hidden = true;
@@ -336,7 +330,6 @@ function bindGlobalEvents() {
     }
   });
 
-  // Eventos del Modal de Actualización en Vivo
   document.getElementById('btn-update-later').addEventListener('click', snoozeLiveUpdate);
   document.getElementById('btn-update-close-x').addEventListener('click', snoozeLiveUpdate);
   document.getElementById('btn-update-now').onclick = applyLiveUpdateNow;
@@ -344,7 +337,6 @@ function bindGlobalEvents() {
     if (ctx.pendingUpdate) openLiveUpdateModal(ctx.pendingUpdate);
   });
 
-  // Eventos push desde electron-updater nativo
   Backend.onUpdaterEvent((ev) => {
     if (!ev) return;
     if (ev.type === 'update-available') {
@@ -363,22 +355,25 @@ function bindGlobalEvents() {
   });
 }
 
+let updateCheckedThisBoot = false;
+
 async function bootstrap() {
-  ctx.appInfo = await Backend.getAppInfo().catch(() => ({ version: '1.0.0', isElectron: false }));
+  ctx.appInfo = await Backend.getAppInfo().catch(() => ({ version: '1.1.0', isElectron: false }));
   ctx.db = await Backend.loadDb();
 
   initRoomingForms(ctx);
   initReceptionForm(ctx);
   initBeverageToolbar(ctx);
   bindGlobalEvents();
-  ctx.renderAll();
 
-  // Verificación automática en vivo al iniciar el programa (sin bloquear la entrada)
-  if (ctx.db.settings?.updateConfig?.checkOnStartup !== false) {
-    setTimeout(() => {
-      triggerUpdateCheck({ manual: false, simulate: false });
-    }, 1200);
-  }
+  initAuthFlow(ctx, () => {
+    if (!updateCheckedThisBoot && ctx.db.settings?.updateConfig?.checkOnStartup !== false) {
+      updateCheckedThisBoot = true;
+      setTimeout(() => {
+        triggerUpdateCheck({ manual: false, simulate: false });
+      }, 900);
+    }
+  });
 }
 
 bootstrap();

@@ -1,11 +1,10 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "releaseDate": "2026-12-31",
   "notes": [
-    "Versión inicial de producción para Hotel Aris III",
-    "Rooming List diario por pisos (101 al 604)",
-    "Reporte de Recepción (Ingresos, Salidas y Cambios)",
-    "Reporte de Bebidas conectado por Turnos A, B y C"
+    "Nueva pantalla de Login por usuario y selección de turno al entrar",
+    "Rediseño visual completo con indicadores por piso, íconos vectoriales y perfil activo",
+    "Botón de cierre de sesión rápido para cambio de recepcionista entre Turnos A, B y C"
   ],
   "downloadUrl": ""
 }

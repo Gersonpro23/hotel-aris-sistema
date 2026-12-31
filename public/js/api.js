@@ -44,7 +44,7 @@ export const Backend = {
   async getAppInfo() {
     if (isElectron) return window.hotelDesktop.getAppInfo();
     return {
-      version: '1.0.0',
+      version: '1.1.0',
       platform: 'win32-preview',
       isPackaged: false,
       isElectron: false,
@@ -133,12 +133,12 @@ export const Backend = {
   async checkForUpdates(options = {}) {
     if (isElectron) return window.hotelDesktop.checkForUpdates(options);
 
-    const currentVersion = '1.0.0';
+    const currentVersion = '1.1.0';
     if (options.simulate) {
       return {
         source: 'simulation',
         currentVersion,
-        latestVersion: '1.1.0',
+        latestVersion: '1.2.0',
         hasUpdate: true,
         releaseDate: new Date().toISOString().slice(0, 10),
         notes: [

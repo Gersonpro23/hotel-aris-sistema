@@ -4,218 +4,400 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hotel Aris III — Sistema de Administración y Control Hotelero</title>
-  <meta name="description" content="Sistema oficial de administración y control de recepción para Hotel Aris III: Rooming List diario por pisos, Reporte de Recepción y Kárdex de Bebidas por turnos." />
+  <meta name="description" content="Sistema oficial de administración y control de recepción para Hotel Aris III: acceso por turno, Rooming List diario por pisos, Reporte de Recepción y Kárdex de Bebidas." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Cabecera principal del sistema -->
-  <header class="topbar">
-    <div class="brand-block">
-      <div class="brand-monogram" aria-hidden="true">A3</div>
-      <div class="brand-titles">
+  <!-- =========================================================
+       PANTALLA DE ACCESO (LOGIN — NAVEGADOR Y APP DE ESCRITORIO)
+       ========================================================= -->
+  <section id="login-screen" class="login-viewport" aria-label="Inicio de sesión Hotel Aris III">
+    <div class="login-showcase">
+      <div class="login-showcase-top">
+        <span class="login-edition-tag">Sistema de Gestión Hotelera</span>
+        <span class="version-chip" id="login-version-chip">v1.1.0</span>
+      </div>
+
+      <div class="login-brand-center">
+        <!-- Espacio reservado para el logo oficial del hotel -->
+        <div class="login-logo-placeholder" title="Espacio preparado para el logo oficial de Hotel Aris III">
+          <div class="login-logo-inner">A3</div>
+        </div>
         <h1>HOTEL ARIS III</h1>
-        <div class="brand-subtitle">
-          <span id="hotel-legal-name">Hotel Aris E.I.R.LTDA.</span>
-          <span>•</span>
-          <span class="version-chip" id="app-version-chip">v1.0.0</span>
+        <p class="login-legal">Hotel Aris E.I.R.LTDA. • Control de Recepción y Operaciones</p>
+        <div class="login-divider-rule"></div>
+
+        <ul class="login-feature-list">
+          <li>
+            <span class="login-feature-check">✓</span>
+            <span>Rooming List diario en tiempo real de las 30 habitaciones (6 niveles)</span>
+          </li>
+          <li>
+            <span class="login-feature-check">✓</span>
+            <span>Reporte de Recepción sincronizado (Ingresos, Salidas y Cambios)</span>
+          </li>
+          <li>
+            <span class="login-feature-check">✓</span>
+            <span>Kárdex y control de stock de bebidas por Turnos A, B y C</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="login-clock-bar">
+        <span id="login-live-date">Recepción — Perú</span>
+        <span class="login-clock-time" id="login-live-clock">--:--:--</span>
+      </div>
+    </div>
+
+    <div class="login-panel-wrap">
+      <div class="login-card" id="login-card-box">
+        <div class="login-card-header">
+          <h2>Iniciar Sesión</h2>
+          <p>Ingresa con tu usuario para abrir el turno de recepción.</p>
+        </div>
+
+        <div id="login-error-msg" class="login-error-box" role="alert" hidden>
+          Usuario o contraseña incorrectos. Verifica tus datos.
+        </div>
+
+        <form id="login-form" autocomplete="off">
+          <div class="login-field">
+            <label for="login-username">Usuario</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon-left" aria-hidden="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="login-username"
+                class="login-input"
+                placeholder="Ej: admin o sueli"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="login-field">
+            <label for="login-password">Contraseña</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon-left" aria-hidden="true">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <input
+                type="password"
+                id="login-password"
+                class="login-input"
+                placeholder="Ingresa tu clave"
+                required
+              />
+              <button
+                type="button"
+                class="btn-eye-toggle"
+                id="btn-toggle-pass"
+                title="Mostrar u ocultar contraseña"
+                aria-label="Mostrar u ocultar contraseña"
+              >
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="login-field">
+            <label>Turno a operar</label>
+            <div class="login-shift-selector" role="group" aria-label="Seleccionar turno de ingreso">
+              <button type="button" class="login-shift-opt active" data-login-shift="A">Turno "A"</button>
+              <button type="button" class="login-shift-opt" data-login-shift="B">Turno "B"</button>
+              <button type="button" class="login-shift-opt" data-login-shift="C">Turno "C"</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login-submit" id="btn-login-submit">
+            <span>Ingresar al Sistema</span>
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7" />
+            </svg>
+          </button>
+        </form>
+
+        <div class="quick-users-box">
+          <div class="quick-users-title">
+            <span>Accesos provisionales (clic rápido)</span>
+            <span class="mono">Clave: 1234</span>
+          </div>
+          <div class="quick-users-grid" id="login-quick-users"></div>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="shift-bar" role="region" aria-label="Control de fecha y turno activo">
-      <div class="shift-control">
-        <label for="active-date-input">Fecha</label>
-        <input type="date" id="active-date-input" class="mono" />
+  <!-- =========================================================
+       APLICACIÓN PRINCIPAL (VISIBLE TRAS AUTENTICACIÓN)
+       ========================================================= -->
+  <div id="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-monogram" aria-hidden="true">A3</div>
+        <div class="brand-titles">
+          <div class="brand-name">HOTEL ARIS III</div>
+          <div class="brand-subtitle">
+            <span id="hotel-legal-name">Hotel Aris E.I.R.LTDA.</span>
+            <span>•</span>
+            <span class="version-chip" id="app-version-chip">v1.1.0</span>
+          </div>
+        </div>
       </div>
 
-      <div class="shift-pills" role="group" aria-label="Seleccionar turno">
-        <button type="button" class="shift-pill" data-shift="A" id="shift-btn-a">TURNO "A"</button>
-        <button type="button" class="shift-pill" data-shift="B" id="shift-btn-b">TURNO "B"</button>
-        <button type="button" class="shift-pill" data-shift="C" id="shift-btn-c">TURNO "C"</button>
+      <div class="shift-bar" role="region" aria-label="Control de fecha y turno activo">
+        <div class="shift-control">
+          <label for="active-date-input">Fecha</label>
+          <input type="date" id="active-date-input" class="mono" />
+        </div>
+
+        <div class="shift-pills" role="group" aria-label="Seleccionar turno">
+          <button type="button" class="shift-pill" data-shift="A" id="shift-btn-a">TURNO "A"</button>
+          <button type="button" class="shift-pill" data-shift="B" id="shift-btn-b">TURNO "B"</button>
+          <button type="button" class="shift-pill" data-shift="C" id="shift-btn-c">TURNO "C"</button>
+        </div>
+
+        <div class="shift-control">
+          <label for="active-receptionist-input">Recepción</label>
+          <input
+            type="text"
+            id="active-receptionist-input"
+            list="staff-datalist"
+            placeholder="Recepcionista"
+            style="width: 132px;"
+          />
+          <datalist id="staff-datalist"></datalist>
+        </div>
       </div>
 
-      <div class="shift-control">
-        <label for="active-receptionist-input">Recepción</label>
-        <input
-          type="text"
-          id="active-receptionist-input"
-          list="staff-datalist"
-          placeholder="Nombre recepcionista"
-          style="width: 175px;"
-        />
-        <datalist id="staff-datalist"></datalist>
+      <div class="topbar-actions">
+        <button
+          type="button"
+          id="pending-update-btn"
+          class="update-pending-badge"
+          hidden
+          title="Ver actualización disponible"
+        >
+          <span>⬆ Nueva versión</span>
+          <span class="mono" id="pending-update-ver"></span>
+        </button>
+
+        <span class="save-indicator" id="save-status-pill">● Guardado</span>
+
+        <div class="session-user-box">
+          <div class="session-avatar" id="session-user-avatar">AD</div>
+          <div class="session-user-meta">
+            <span class="session-user-name" id="session-user-name">Admin</span>
+            <span class="session-user-role" id="session-user-role">Administración</span>
+          </div>
+          <button type="button" class="btn-logout" id="btn-logout" title="Cerrar sesión o cambiar de usuario">
+            <svg class="icon-svg" style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+            <span>Salir</span>
+          </button>
+        </div>
       </div>
-    </div>
+    </header>
 
-    <div class="topbar-actions">
-      <button
-        type="button"
-        id="pending-update-btn"
-        class="update-pending-badge"
-        hidden
-        title="Ver actualización disponible"
-      >
-        <span>⬆ Nueva versión lista</span>
-        <span class="mono" id="pending-update-ver"></span>
-      </button>
-      <span class="save-indicator" id="save-status-pill">● Guardado local</span>
-    </div>
-  </header>
+    <!-- Navegación de los 3 módulos principales + mantenimiento -->
+    <nav class="nav-tabs-wrap" aria-label="Módulos del sistema">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" data-tab="rooming" id="tab-btn-rooming" role="tab" aria-selected="true">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline stroke-linecap="round" stroke-linejoin="round" points="9 22 9 12 15 12 15 22" />
+          </svg>
+          <span>Rooming Diario</span>
+          <span class="tab-count" id="badge-ocupadas">0/30</span>
+        </button>
 
-  <!-- Pestañas de navegación de los 3 módulos principales + mantenimiento -->
-  <nav class="nav-tabs-wrap" aria-label="Módulos del sistema">
-    <div class="nav-tabs" role="tablist">
-      <button type="button" class="nav-tab active" data-tab="rooming" id="tab-btn-rooming" role="tab" aria-selected="true">
-        <span>Rooming Diario</span>
-        <span class="tab-count" id="badge-ocupadas">0/30</span>
-      </button>
-      <button type="button" class="nav-tab" data-tab="recepcion" id="tab-btn-recepcion" role="tab" aria-selected="false">
-        <span>Reporte de Recepción</span>
-        <span class="tab-count" id="badge-movimientos">0</span>
-      </button>
-      <button type="button" class="nav-tab" data-tab="bebidas" id="tab-btn-bebidas" role="tab" aria-selected="false">
-        <span>Reporte de Bebidas</span>
-        <span class="tab-count" id="badge-bebidas-total">S/ 0.00</span>
-      </button>
-      <button type="button" class="nav-tab" data-tab="mantenimiento" id="tab-btn-mantenimiento" role="tab" aria-selected="false">
-        <span>Actualizaciones y Respaldos</span>
-      </button>
-    </div>
+        <button type="button" class="nav-tab" data-tab="recepcion" id="tab-btn-recepcion" role="tab" aria-selected="false">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1" />
+            <path stroke-linecap="round" d="M9 12h6M9 16h6" />
+          </svg>
+          <span>Reporte de Recepción</span>
+          <span class="tab-count" id="badge-movimientos">0</span>
+        </button>
 
-    <div class="quick-toolbar">
-      <button type="button" class="btn btn-sm" id="btn-print-active" title="Imprimir formato oficial de la pestaña actual">
-        🖨 Imprimir Formato Oficial
-      </button>
-      <button type="button" class="btn btn-sm btn-primary" id="btn-quick-checkin">
-        + Nuevo Ingreso (Check-In)
-      </button>
-    </div>
-  </nav>
+        <button type="button" class="nav-tab" data-tab="bebidas" id="tab-btn-bebidas" role="tab" aria-selected="false">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z" />
+            <line x1="6" y1="2" x2="6" y2="5" />
+            <line x1="10" y1="2" x2="10" y2="5" />
+            <line x1="14" y1="2" x2="14" y2="5" />
+          </svg>
+          <span>Reporte de Bebidas</span>
+          <span class="tab-count" id="badge-bebidas-total">S/ 0.00</span>
+        </button>
 
-  <!-- Contenedor dinámico de vistas -->
-  <main class="workspace" id="main-workspace">
-    <!-- Vista 1: ROOMING DIARIO -->
-    <section id="view-rooming" class="module-view">
-      <div class="status-strip" id="rooming-kpi-strip"></div>
+        <button type="button" class="nav-tab" data-tab="mantenimiento" id="tab-btn-mantenimiento" role="tab" aria-selected="false">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle cx="12" cy="12" r="3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Sistema y Respaldos</span>
+        </button>
+      </div>
 
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title-group">
-            <h2>ROOMING LIST HOTEL ARIS III</h2>
-            <p id="rooming-subtitle-meta">Control integral por pisos — Haz clic en cualquier habitación para registrar ingreso, salida, limpieza o reserva.</p>
+      <div class="quick-toolbar">
+        <button type="button" class="btn btn-sm" id="btn-print-active" title="Imprimir formato oficial de la pestaña actual">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+          <span>Imprimir Hoja Oficial</span>
+        </button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-quick-checkin">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Nuevo Ingreso (Check-In)</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Contenedor dinámico de vistas -->
+    <main class="workspace" id="main-workspace">
+      <!-- Vista 1: ROOMING DIARIO -->
+      <section id="view-rooming" class="module-view">
+        <div class="status-strip" id="rooming-kpi-strip"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>ROOMING LIST HOTEL ARIS III</h2>
+              <p id="rooming-subtitle-meta">Control integral por pisos — Doble clic o usa los botones rápidos para operar cada habitación.</p>
+            </div>
+
+            <div class="filter-bar">
+              <input
+                type="search"
+                id="room-search-input"
+                class="search-input"
+                placeholder="Buscar hab., huésped, DNI o empresa..."
+                style="min-width: 235px;"
+              />
+              <select id="room-floor-filter" class="select-input" aria-label="Filtrar por piso">
+                <option value="ALL">Todos los pisos (6 niveles)</option>
+                <option value="PLANTA BAJA">Planta Baja (101-102)</option>
+                <option value="2DO PISO">2do Piso (201-206)</option>
+                <option value="3ER PISO">3er Piso (301-306)</option>
+                <option value="4TO PISO">4to Piso (401-406)</option>
+                <option value="5TO PISO">5to Piso (501-506)</option>
+                <option value="6TO PISO">6to Piso (601-604)</option>
+              </select>
+              <button type="button" class="btn btn-sm" id="btn-clean-all-dirty" title="Habilitar todas las habitaciones sucias como limpias">
+                ✓ Limpiar todas las Sucias
+              </button>
+              <div class="view-switcher" role="group" aria-label="Modo de visualización">
+                <button type="button" id="view-mode-table" class="active">Hoja Oficial</button>
+                <button type="button" id="view-mode-cards">Mapa por Pisos</button>
+              </div>
+            </div>
           </div>
 
-          <div class="filter-bar">
-            <input
-              type="search"
-              id="room-search-input"
-              class="search-input"
-              placeholder="Buscar hab., huésped, DNI o empresa..."
-              style="min-width: 245px;"
-            />
-            <select id="room-floor-filter" class="select-input" aria-label="Filtrar por piso">
-              <option value="ALL">Todos los pisos (6 niveles)</option>
-              <option value="PLANTA BAJA">Planta Baja (101-102)</option>
-              <option value="2DO PISO">2do Piso (201-206)</option>
-              <option value="3ER PISO">3er Piso (301-306)</option>
-              <option value="4TO PISO">4to Piso (401-406)</option>
-              <option value="5TO PISO">5to Piso (501-506)</option>
-              <option value="6TO PISO">6to Piso (601-604)</option>
-            </select>
-            <button type="button" class="btn btn-sm" id="btn-clean-all-dirty" title="Marcar habitaciones seleccionadas o limpiar">
-              ✓ Limpiar todas las Sucias
-            </button>
-            <div class="view-switcher" role="group" aria-label="Modo de visualización">
-              <button type="button" id="view-mode-table" class="active">Hoja Oficial</button>
-              <button type="button" id="view-mode-cards">Mapa por Pisos</button>
+          <div id="rooming-table-wrapper" class="table-scroll"></div>
+          <div id="rooming-cards-wrapper" class="floors-grid-container" hidden></div>
+        </div>
+      </section>
+
+      <!-- Vista 2: REPORTE DE RECEPCIÓN -->
+      <section id="view-recepcion" class="module-view" hidden>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>REPORTE DE RECEPCIÓN ARI'S III</h2>
+              <p id="recepcion-subtitle-meta">Se actualiza automáticamente con cada Check-In, Salida o Cambio del Rooming List.</p>
+            </div>
+            <div class="filter-bar">
+              <select id="recepcion-shift-filter" class="select-input">
+                <option value="ALL">Todo el día (Turnos A, B y C)</option>
+                <option value="A">Solo Turno "A"</option>
+                <option value="B">Solo Turno "B"</option>
+                <option value="C">Solo Turno "C"</option>
+              </select>
+              <button type="button" class="btn btn-sm" id="btn-add-ingreso-manual">+ Ingreso Manual</button>
+              <button type="button" class="btn btn-sm" id="btn-add-salida-manual">+ Salida Manual</button>
+              <button type="button" class="btn btn-sm" id="btn-add-cambio-manual">+ Registrar Cambio</button>
             </div>
           </div>
         </div>
 
-        <div id="rooming-table-wrapper" class="table-scroll"></div>
-        <div id="rooming-cards-wrapper" class="floors-grid-container" hidden></div>
-      </div>
-    </section>
+        <div class="reception-sections" id="reception-sections-container"></div>
+      </section>
 
-    <!-- Vista 2: REPORTE DE RECEPCIÓN -->
-    <section id="view-recepcion" class="module-view" hidden>
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title-group">
-            <h2>REPORTE DE RECEPCIÓN ARI'S III</h2>
-            <p id="recepcion-subtitle-meta">Se actualiza automáticamente con cada Check-In, Salida o Cambio del Rooming List, y permite registros manuales.</p>
-          </div>
-          <div class="filter-bar">
-            <select id="recepcion-shift-filter" class="select-input">
-              <option value="ALL">Todo el día (Turnos A, B y C)</option>
-              <option value="A">Solo Turno "A"</option>
-              <option value="B">Solo Turno "B"</option>
-              <option value="C">Solo Turno "C"</option>
+      <!-- Vista 3: REPORTE DE BEBIDAS -->
+      <section id="view-bebidas" class="module-view" hidden>
+        <div class="quick-sale-box">
+          <div class="field-inline">
+            <label for="qs-shift">Turno</label>
+            <select id="qs-shift" class="select-input">
+              <option value="A">Turno "A"</option>
+              <option value="B">Turno "B"</option>
+              <option value="C">Turno "C"</option>
             </select>
-            <button type="button" class="btn btn-sm" id="btn-add-ingreso-manual">+ Ingreso Manual</button>
-            <button type="button" class="btn btn-sm" id="btn-add-salida-manual">+ Salida Manual</button>
-            <button type="button" class="btn btn-sm" id="btn-add-cambio-manual">+ Registrar Cambio</button>
           </div>
+          <div class="field-inline">
+            <label for="qs-product">Bebida</label>
+            <select id="qs-product" class="select-input" style="min-width: 175px;"></select>
+          </div>
+          <div class="field-inline">
+            <label for="qs-qty">Cant.</label>
+            <input type="number" id="qs-qty" class="text-input mono" min="1" max="99" value="1" style="width: 72px;" />
+          </div>
+          <div class="field-inline" style="flex: 1; min-width: 210px;">
+            <label for="qs-target">Habitación / Destino / Detalle</label>
+            <input
+              type="text"
+              id="qs-target"
+              list="rooms-datalist"
+              class="text-input"
+              placeholder="Ej: HAB 503, HAB 203, V.P BB01-11751 o Personal"
+            />
+            <datalist id="rooms-datalist"></datalist>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-register-beverage-sale">
+            + Registrar Venta y Anotar
+          </button>
+          <button type="button" class="btn btn-dark" id="btn-carry-next-day" title="Pasa el Stock de Cierre del Turno C al Stock de Inicio del Turno A del día siguiente">
+            ⏭ Pasar Cierre al Día Siguiente
+          </button>
         </div>
-      </div>
 
-      <div class="reception-sections" id="reception-sections-container"></div>
-    </section>
+        <div class="shifts-stack" id="beverage-shifts-container"></div>
+      </section>
 
-    <!-- Vista 3: REPORTE DE BEBIDAS -->
-    <section id="view-bebidas" class="module-view" hidden>
-      <div class="quick-sale-box">
-        <div class="field-inline">
-          <label for="qs-shift">Turno</label>
-          <select id="qs-shift" class="select-input">
-            <option value="A">Turno "A"</option>
-            <option value="B">Turno "B"</option>
-            <option value="C">Turno "C"</option>
-          </select>
-        </div>
-        <div class="field-inline">
-          <label for="qs-product">Bebida</label>
-          <select id="qs-product" class="select-input" style="min-width: 175px;"></select>
-        </div>
-        <div class="field-inline">
-          <label for="qs-qty">Cant.</label>
-          <input type="number" id="qs-qty" class="text-input mono" min="1" max="99" value="1" style="width: 72px;" />
-        </div>
-        <div class="field-inline" style="flex: 1; min-width: 210px;">
-          <label for="qs-target">Habitación / Destino / Detalle</label>
-          <input
-            type="text"
-            id="qs-target"
-            list="rooms-datalist"
-            class="text-input"
-            placeholder="Ej: HAB 503, HAB 203, V.P BB01-11751 o Personal"
-          />
-          <datalist id="rooms-datalist"></datalist>
-        </div>
-        <button type="button" class="btn btn-primary" id="btn-register-beverage-sale">
-          + Registrar Venta y Anotar
-        </button>
-        <button type="button" class="btn btn-dark" id="btn-carry-next-day" title="Pasa el Stock de Cierre del Turno C al Stock de Inicio del Turno A del día siguiente">
-          ⏭ Pasar Cierre al Día Siguiente
-        </button>
-      </div>
-
-      <div class="shifts-stack" id="beverage-shifts-container"></div>
-    </section>
-
-    <!-- Vista 4: MANTENIMIENTO, ACTUALIZACIONES EN VIVO Y RESPALDOS -->
-    <section id="view-mantenimiento" class="module-view" hidden>
-      <div id="maintenance-container"></div>
-    </section>
-  </main>
+      <!-- Vista 4: MANTENIMIENTO, ACTUALIZACIONES EN VIVO Y RESPALDOS -->
+      <section id="view-mantenimiento" class="module-view" hidden>
+        <div id="maintenance-container"></div>
+      </section>
+    </main>
+  </div>
 
   <!-- Contenedor exclusivo para impresión oficial (@media print) -->
   <div id="print-sheet-container" aria-hidden="true"></div>
 
-  <!-- MODAL 1: Gestión de Habitación (Check-In / Editar / Reserva / Bloqueo / Salida) -->
+  <!-- MODAL 1: Gestión de Habitación -->
   <div class="modal-backdrop" id="room-modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="room-modal-title">
       <div class="modal-header">
@@ -341,7 +523,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: Cambio de Habitación (Sincronizado con CAMBIOS en Reporte de Recepción) -->
+  <!-- MODAL 2: Cambio de Habitación -->
   <div class="modal-backdrop" id="room-change-modal" hidden>
     <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="change-modal-title">
       <div class="modal-header">
@@ -453,9 +635,9 @@
       <div class="modal-body">
         <div class="update-banner-box">
           <div class="update-version-compare">
-            <span class="ver-old" id="upd-current-ver">v1.0.0</span>
+            <span class="ver-old" id="upd-current-ver">v1.1.0</span>
             <span>→</span>
-            <span class="ver-new" id="upd-latest-ver">v1.1.0</span>
+            <span class="ver-new" id="upd-latest-ver">v1.2.0</span>
           </div>
           <div style="font-size: 12px; color: var(--ink-secondary);" id="upd-release-date">
             Publicada para mantenimiento en vivo

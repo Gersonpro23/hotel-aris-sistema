@@ -161,7 +161,7 @@ function registerIpcHandlers() {
       return {
         source: 'simulation',
         currentVersion: app.getVersion(),
-        latestVersion: '1.1.0',
+        latestVersion: '1.2.0',
         hasUpdate: true,
         releaseDate: new Date().toISOString().slice(0, 10),
         notes: [

@@ -38,22 +38,26 @@ export function renderRoomingView(ctx) {
     subtitle.textContent = `Fecha: ${formatDateDMY(db.settings.activeDate)} • Turno "${db.settings.activeShift}" (${recName}) • ${counts.DISPONIBLE} disponibles, ${counts.OCUPADA} ocupadas, ${counts.SUCIO} por limpiar.`;
   }
 
-  // Barra de filtros rápidos por estado
+  // Barra de filtros rápidos por estado con subtítulos operativos
+  const occPct = rooms.length ? Math.round((counts.OCUPADA / rooms.length) * 100) : 0;
   const kpiStrip = document.getElementById('rooming-kpi-strip');
   const kpis = [
-    { key: 'ALL', label: 'Total Habitaciones', val: counts.ALL, color: '#151E29' },
-    { key: 'DISPONIBLE', label: 'Disponibles (Limpias)', val: counts.DISPONIBLE, color: '#157F4B' },
-    { key: 'OCUPADA', label: 'Ocupadas', val: counts.OCUPADA, color: '#1D4ED8' },
-    { key: 'SUCIO', label: 'Sucias (Limpieza)', val: counts.SUCIO, color: '#D97706' },
-    { key: 'RESERVA', label: 'Reservas', val: counts.RESERVA, color: '#16A34A' },
-    { key: 'BLOQUEADO', label: 'Bloqueadas / Interno', val: counts.BLOQUEADO, color: '#DC2626' }
+    { key: 'ALL', label: 'Total Habitaciones', sub: '6 niveles del hotel', val: counts.ALL, color: '#131C26' },
+    { key: 'DISPONIBLE', label: 'Disponibles', sub: 'Limpias para venta', val: counts.DISPONIBLE, color: '#147948' },
+    { key: 'OCUPADA', label: 'Ocupadas', sub: `${occPct}% de ocupación`, val: counts.OCUPADA, color: '#1D4ED8' },
+    { key: 'SUCIO', label: 'Sucias', sub: 'Pendientes limpieza', val: counts.SUCIO, color: '#D97706' },
+    { key: 'RESERVA', label: 'Reservas', sub: 'Ingresos programados', val: counts.RESERVA, color: '#16A34A' },
+    { key: 'BLOQUEADO', label: 'Bloqueadas', sub: 'Almacén / Uso interno', val: counts.BLOQUEADO, color: '#DC2626' }
   ];
 
   kpiStrip.innerHTML = kpis
     .map(
       (k) => `
       <button type="button" class="stat-tile ${ui.statusFilter === k.key ? 'active-filter' : ''}" data-status-filter="${k.key}">
-        <span class="stat-label"><span class="stat-dot" style="background:${k.color}"></span>${esc(k.label)}</span>
+        <div class="stat-meta">
+          <span class="stat-label"><span class="stat-dot" style="background:${k.color}"></span>${esc(k.label)}</span>
+          <span class="stat-sub">${esc(k.sub)}</span>
+        </div>
         <span class="stat-value">${k.val}</span>
       </button>
     `
@@ -152,9 +156,22 @@ function renderOfficialTable(ctx, rooms, container) {
   let tbodyHtml = '';
 
   for (const [floorName, floorRooms] of groups) {
+    const fDisp = floorRooms.filter((r) => r.status === 'DISPONIBLE').length;
+    const fOcup = floorRooms.filter((r) => r.status === 'OCUPADA').length;
+    const fSuc = floorRooms.filter((r) => r.status === 'SUCIO').length;
+    const summaryParts = [`${floorRooms.length} hab.`];
+    if (fDisp) summaryParts.push(`${fDisp} disp.`);
+    if (fOcup) summaryParts.push(`${fOcup} ocup.`);
+    if (fSuc) summaryParts.push(`${fSuc} sucias`);
+
     tbodyHtml += `
       <tr class="floor-divider">
-        <td colspan="16">${esc(floorName)}</td>
+        <td colspan="16">
+          <div class="floor-divider-inner">
+            <span>${esc(floorName)}</span>
+            <span class="floor-divider-stats">${esc(summaryParts.join(' • '))}</span>
+          </div>
+        </td>
       </tr>
     `;
 
@@ -170,7 +187,7 @@ function renderOfficialTable(ctx, rooms, container) {
 
       tbodyHtml += `
         <tr class="room-row" data-row-room="${r.number}">
-          <td class="room-num-cell">${esc(r.number)}</td>
+          <td class="room-num-cell"><span class="room-key-pill">${esc(r.number)}</span></td>
           <td style="font-size:11.5px; font-weight:600; color:var(--ink-secondary);">${esc(r.entryType)}</td>
           <td><span class="room-type-badge room-type-${esc(r.type)}">${esc(r.type)}</span></td>
           <td class="mono" style="text-align:center;">${esc(r.pax)}</td>
