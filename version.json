@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "releaseDate": "2026-12-31",
+  "notes": [
+    "Versión inicial de producción para Hotel Aris III",
+    "Rooming List diario por pisos (101 al 604)",
+    "Reporte de Recepción (Ingresos, Salidas y Cambios)",
+    "Reporte de Bebidas conectado por Turnos A, B y C"
+  ],
+  "downloadUrl": ""
+}

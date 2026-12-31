@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Aris III — Sistema de Administración y Control Hotelero</title>
+  <meta name="description" content="Sistema oficial de administración y control de recepción para Hotel Aris III: Rooming List diario por pisos, Reporte de Recepción y Kárdex de Bebidas por turnos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Cabecera principal del sistema -->
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-monogram" aria-hidden="true">A3</div>
+      <div class="brand-titles">
+        <h1>HOTEL ARIS III</h1>
+        <div class="brand-subtitle">
+          <span id="hotel-legal-name">Hotel Aris E.I.R.LTDA.</span>
+          <span>•</span>
+          <span class="version-chip" id="app-version-chip">v1.0.0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="shift-bar" role="region" aria-label="Control de fecha y turno activo">
+      <div class="shift-control">
+        <label for="active-date-input">Fecha</label>
+        <input type="date" id="active-date-input" class="mono" />
+      </div>
+
+      <div class="shift-pills" role="group" aria-label="Seleccionar turno">
+        <button type="button" class="shift-pill" data-shift="A" id="shift-btn-a">TURNO "A"</button>
+        <button type="button" class="shift-pill" data-shift="B" id="shift-btn-b">TURNO "B"</button>
+        <button type="button" class="shift-pill" data-shift="C" id="shift-btn-c">TURNO "C"</button>
+      </div>
+
+      <div class="shift-control">
+        <label for="active-receptionist-input">Recepción</label>
+        <input
+          type="text"
+          id="active-receptionist-input"
+          list="staff-datalist"
+          placeholder="Nombre recepcionista"
+          style="width: 175px;"
+        />
+        <datalist id="staff-datalist"></datalist>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button
+        type="button"
+        id="pending-update-btn"
+        class="update-pending-badge"
+        hidden
+        title="Ver actualización disponible"
+      >
+        <span>⬆ Nueva versión lista</span>
+        <span class="mono" id="pending-update-ver"></span>
+      </button>
+      <span class="save-indicator" id="save-status-pill">● Guardado local</span>
+    </div>
+  </header>
+
+  <!-- Pestañas de navegación de los 3 módulos principales + mantenimiento -->
+  <nav class="nav-tabs-wrap" aria-label="Módulos del sistema">
+    <div class="nav-tabs" role="tablist">
+      <button type="button" class="nav-tab active" data-tab="rooming" id="tab-btn-rooming" role="tab" aria-selected="true">
+        <span>Rooming Diario</span>
+        <span class="tab-count" id="badge-ocupadas">0/30</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="recepcion" id="tab-btn-recepcion" role="tab" aria-selected="false">
+        <span>Reporte de Recepción</span>
+        <span class="tab-count" id="badge-movimientos">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="bebidas" id="tab-btn-bebidas" role="tab" aria-selected="false">
+        <span>Reporte de Bebidas</span>
+        <span class="tab-count" id="badge-bebidas-total">S/ 0.00</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="mantenimiento" id="tab-btn-mantenimiento" role="tab" aria-selected="false">
+        <span>Actualizaciones y Respaldos</span>
+      </button>
+    </div>
+
+    <div class="quick-toolbar">
+      <button type="button" class="btn btn-sm" id="btn-print-active" title="Imprimir formato oficial de la pestaña actual">
+        🖨 Imprimir Formato Oficial
+      </button>
+      <button type="button" class="btn btn-sm btn-primary" id="btn-quick-checkin">
+        + Nuevo Ingreso (Check-In)
+      </button>
+    </div>
+  </nav>
+
+  <!-- Contenedor dinámico de vistas -->
+  <main class="workspace" id="main-workspace">
+    <!-- Vista 1: ROOMING DIARIO -->
+    <section id="view-rooming" class="module-view">
+      <div class="status-strip" id="rooming-kpi-strip"></div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>ROOMING LIST HOTEL ARIS III</h2>
+            <p id="rooming-subtitle-meta">Control integral por pisos — Haz clic en cualquier habitación para registrar ingreso, salida, limpieza o reserva.</p>
+          </div>
+
+          <div class="filter-bar">
+            <input
+              type="search"
+              id="room-search-input"
+              class="search-input"
+              placeholder="Buscar hab., huésped, DNI o empresa..."
+              style="min-width: 245px;"
+            />
+            <select id="room-floor-filter" class="select-input" aria-label="Filtrar por piso">
+              <option value="ALL">Todos los pisos (6 niveles)</option>
+              <option value="PLANTA BAJA">Planta Baja (101-102)</option>
+              <option value="2DO PISO">2do Piso (201-206)</option>
+              <option value="3ER PISO">3er Piso (301-306)</option>
+              <option value="4TO PISO">4to Piso (401-406)</option>
+              <option value="5TO PISO">5to Piso (501-506)</option>
+              <option value="6TO PISO">6to Piso (601-604)</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btn-clean-all-dirty" title="Marcar habitaciones seleccionadas o limpiar">
+              ✓ Limpiar todas las Sucias
+            </button>
+            <div class="view-switcher" role="group" aria-label="Modo de visualización">
+              <button type="button" id="view-mode-table" class="active">Hoja Oficial</button>
+              <button type="button" id="view-mode-cards">Mapa por Pisos</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rooming-table-wrapper" class="table-scroll"></div>
+        <div id="rooming-cards-wrapper" class="floors-grid-container" hidden></div>
+      </div>
+    </section>
+
+    <!-- Vista 2: REPORTE DE RECEPCIÓN -->
+    <section id="view-recepcion" class="module-view" hidden>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>REPORTE DE RECEPCIÓN ARI'S III</h2>
+            <p id="recepcion-subtitle-meta">Se actualiza automáticamente con cada Check-In, Salida o Cambio del Rooming List, y permite registros manuales.</p>
+          </div>
+          <div class="filter-bar">
+            <select id="recepcion-shift-filter" class="select-input">
+              <option value="ALL">Todo el día (Turnos A, B y C)</option>
+              <option value="A">Solo Turno "A"</option>
+              <option value="B">Solo Turno "B"</option>
+              <option value="C">Solo Turno "C"</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btn-add-ingreso-manual">+ Ingreso Manual</button>
+            <button type="button" class="btn btn-sm" id="btn-add-salida-manual">+ Salida Manual</button>
+            <button type="button" class="btn btn-sm" id="btn-add-cambio-manual">+ Registrar Cambio</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reception-sections" id="reception-sections-container"></div>
+    </section>
+
+    <!-- Vista 3: REPORTE DE BEBIDAS -->
+    <section id="view-bebidas" class="module-view" hidden>
+      <div class="quick-sale-box">
+        <div class="field-inline">
+          <label for="qs-shift">Turno</label>
+          <select id="qs-shift" class="select-input">
+            <option value="A">Turno "A"</option>
+            <option value="B">Turno "B"</option>
+            <option value="C">Turno "C"</option>
+          </select>
+        </div>
+        <div class="field-inline">
+          <label for="qs-product">Bebida</label>
+          <select id="qs-product" class="select-input" style="min-width: 175px;"></select>
+        </div>
+        <div class="field-inline">
+          <label for="qs-qty">Cant.</label>
+          <input type="number" id="qs-qty" class="text-input mono" min="1" max="99" value="1" style="width: 72px;" />
+        </div>
+        <div class="field-inline" style="flex: 1; min-width: 210px;">
+          <label for="qs-target">Habitación / Destino / Detalle</label>
+          <input
+            type="text"
+            id="qs-target"
+            list="rooms-datalist"
+            class="text-input"
+            placeholder="Ej: HAB 503, HAB 203, V.P BB01-11751 o Personal"
+          />
+          <datalist id="rooms-datalist"></datalist>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-register-beverage-sale">
+          + Registrar Venta y Anotar
+        </button>
+        <button type="button" class="btn btn-dark" id="btn-carry-next-day" title="Pasa el Stock de Cierre del Turno C al Stock de Inicio del Turno A del día siguiente">
+          ⏭ Pasar Cierre al Día Siguiente
+        </button>
+      </div>
+
+      <div class="shifts-stack" id="beverage-shifts-container"></div>
+    </section>
+
+    <!-- Vista 4: MANTENIMIENTO, ACTUALIZACIONES EN VIVO Y RESPALDOS -->
+    <section id="view-mantenimiento" class="module-view" hidden>
+      <div id="maintenance-container"></div>
+    </section>
+  </main>
+
+  <!-- Contenedor exclusivo para impresión oficial (@media print) -->
+  <div id="print-sheet-container" aria-hidden="true"></div>
+
+  <!-- MODAL 1: Gestión de Habitación (Check-In / Editar / Reserva / Bloqueo / Salida) -->
+  <div class="modal-backdrop" id="room-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="room-modal-title">
+      <div class="modal-header">
+        <h3 id="room-modal-title">Habitación 101</h3>
+        <button type="button" class="modal-close" data-close-modal="room-modal" aria-label="Cerrar">×</button>
+      </div>
+      <form id="room-form">
+        <div class="modal-body">
+          <div class="form-grid-3" style="margin-bottom: 12px;">
+            <div class="form-field">
+              <label for="rf-room-select">N° Habitación</label>
+              <select id="rf-room-select" class="select-input mono"></select>
+            </div>
+            <div class="form-field">
+              <label for="rf-type">Tipo Habitación</label>
+              <select id="rf-type" class="select-input">
+                <option value="STANDARD">STANDARD</option>
+                <option value="DOBLE">DOBLE</option>
+                <option value="TRIPLE">TRIPLE</option>
+                <option value="MATRIMONIAL">MATRIMONIAL</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="rf-status">Estado Actual</label>
+              <select id="rf-status" class="select-input">
+                <option value="OCUPADA">OCUPADA (Huésped en habitación)</option>
+                <option value="DISPONIBLE">DISPONIBLE (Limpia y libre)</option>
+                <option value="SUCIO">SUCIO (Pendiente limpieza)</option>
+                <option value="RESERVA">RESERVA</option>
+                <option value="BLOQUEADO">BLOQUEADO / ALMACÉN / INTERNO</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 12px;">
+            <div class="form-field span-2">
+              <label for="rf-guest-name" id="rf-guest-label">Nombre del Huésped (o detalle de Reserva / Bloqueo)</label>
+              <input type="text" id="rf-guest-name" class="text-input" placeholder="Ej: JHOAN FARFAN" />
+            </div>
+
+            <div class="form-field">
+              <label for="rf-document">DNI / Pasaporte / CE</label>
+              <input type="text" id="rf-document" class="text-input mono" placeholder="Ej: 47155512" />
+            </div>
+            <div class="form-field">
+              <label for="rf-nationality">Nacionalidad</label>
+              <input type="text" id="rf-nationality" class="text-input" placeholder="Ej: PERUANO" />
+            </div>
+
+            <div class="form-field">
+              <label for="rf-entry-type">Tipo de Ingreso</label>
+              <select id="rf-entry-type" class="select-input">
+                <option value="">— Sin especificar —</option>
+                <option value="DIRECTO">DIRECTO</option>
+                <option value="RESERVA">RESERVA</option>
+                <option value="AGENCIA">AGENCIA</option>
+                <option value="CORPORATIVO">CORPORATIVO</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="rf-pax">N° PAX (Personas)</label>
+              <input type="number" id="rf-pax" class="text-input mono" min="1" max="10" placeholder="1" />
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom: 12px;">
+            <div class="form-field">
+              <label for="rf-in-date">Fecha IN (Ingreso)</label>
+              <input type="date" id="rf-in-date" class="text-input mono" />
+            </div>
+            <div class="form-field">
+              <label for="rf-out-date">Fecha OUT (Salida)</label>
+              <input type="date" id="rf-out-date" class="text-input mono" />
+            </div>
+            <div class="form-field">
+              <label for="rf-nights">N° Noches</label>
+              <input type="number" id="rf-nights" class="text-input mono" min="0" max="365" placeholder="1" />
+            </div>
+
+            <div class="form-field">
+              <label for="rf-in-time">Hora IN</label>
+              <input type="text" id="rf-in-time" class="text-input mono" placeholder="Ej: 2:00PM" />
+            </div>
+            <div class="form-field">
+              <label for="rf-out-time">Hora OUT</label>
+              <input type="text" id="rf-out-time" class="text-input mono" placeholder="Ej: 12:00PM" />
+            </div>
+            <div class="form-field">
+              <label for="rf-plan">Plan</label>
+              <select id="rf-plan" class="select-input">
+                <option value="">—</option>
+                <option value="S/D">S/D (Sin Desayuno)</option>
+                <option value="C/D">C/D (Con Desayuno)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="rf-company">Compañía / Agencia</label>
+              <input type="text" id="rf-company" class="text-input" placeholder="Ej: TRANSBER" />
+            </div>
+            <div class="form-field">
+              <label for="rf-rate">Tarifa Referencial (S/)</label>
+              <input type="number" step="0.50" min="0" id="rf-rate" class="text-input mono" placeholder="90.00" />
+            </div>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:12.5px; color: var(--ink-secondary); cursor:pointer;">
+            <input type="checkbox" id="rf-log-reception" checked />
+            <span>Registrar automáticamente este ingreso en el <strong>Reporte de Recepción</strong> del día</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="room-modal-left-actions"></div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" data-close-modal="room-modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="rf-submit-btn">Guardar Cambios</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Cambio de Habitación (Sincronizado con CAMBIOS en Reporte de Recepción) -->
+  <div class="modal-backdrop" id="room-change-modal" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="change-modal-title">
+      <div class="modal-header">
+        <h3 id="change-modal-title">Cambio de Habitación</h3>
+        <button type="button" class="modal-close" data-close-modal="room-change-modal" aria-label="Cerrar">×</button>
+      </div>
+      <form id="room-change-form">
+        <div class="modal-body">
+          <input type="hidden" id="rc-from-room" />
+          <p id="rc-guest-summary" style="margin-top:0; font-size:13px; color:var(--ink-secondary);"></p>
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="rc-to-room">Trasladar a Habitación Libre</label>
+              <select id="rc-to-room" class="select-input mono" required></select>
+            </div>
+            <div class="form-field">
+              <label for="rc-old-status">Dejar Hab. Anterior como</label>
+              <select id="rc-old-status" class="select-input">
+                <option value="SUCIO">SUCIO (Para revisión/limpieza)</option>
+                <option value="DISPONIBLE">DISPONIBLE (Limpia)</option>
+                <option value="BLOQUEADO">BLOQUEADO (Por avería)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="rc-reason">Motivo del Cambio (Se anotará en Reporte de Recepción)</label>
+            <input type="text" id="rc-reason" class="text-input" required placeholder="Ej: Falla en control de TV / Solicitud de piso más bajo" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span></span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" data-close-modal="room-change-modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Confirmar Cambio</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Registro Manual en Reporte de Recepción -->
+  <div class="modal-backdrop" id="reception-entry-modal" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="rec-entry-title">
+      <div class="modal-header">
+        <h3 id="rec-entry-title">Agregar Registro a Recepción</h3>
+        <button type="button" class="modal-close" data-close-modal="reception-entry-modal" aria-label="Cerrar">×</button>
+      </div>
+      <form id="reception-entry-form">
+        <div class="modal-body">
+          <input type="hidden" id="re-section-type" />
+          <div class="form-grid" id="re-standard-fields">
+            <div class="form-field">
+              <label for="re-room">Habitación</label>
+              <input type="text" id="re-room" class="text-input mono" required placeholder="Ej: 303" />
+            </div>
+            <div class="form-field">
+              <label for="re-pax">PAX</label>
+              <input type="number" id="re-pax" class="text-input mono" min="1" value="1" />
+            </div>
+            <div class="form-field span-2">
+              <label for="re-guest">Nombre de Huésped</label>
+              <input type="text" id="re-guest" class="text-input" placeholder="Ej: JHOAN FARFAN" />
+            </div>
+            <div class="form-field">
+              <label for="re-nat">Nacionalidad</label>
+              <input type="text" id="re-nat" class="text-input" value="PERUANO" />
+            </div>
+            <div class="form-field">
+              <label for="re-company">Empresa / Agencia</label>
+              <input type="text" id="re-company" class="text-input" placeholder="Opcional" />
+            </div>
+            <div class="form-field">
+              <label for="re-rate">Tarifa (S/)</label>
+              <input type="number" step="0.50" id="re-rate" class="text-input mono" placeholder="90.00" />
+            </div>
+            <div class="form-field">
+              <label for="re-shift">Turno</label>
+              <select id="re-shift" class="select-input">
+                <option value="A">Turno "A"</option>
+                <option value="B">Turno "B"</option>
+                <option value="C">Turno "C"</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field" id="re-reason-field" hidden style="margin-top:10px;">
+            <label for="re-reason">Motivo del Cambio</label>
+            <input type="text" id="re-reason" class="text-input" placeholder="Detalle el motivo del cambio de habitación" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span></span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" data-close-modal="reception-entry-modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar en Reporte</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Aviso de Nueva Versión en Vivo ("Actualizar ahora / Hacerlo más tarde") -->
+  <div class="modal-backdrop" id="live-update-modal" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="update-modal-title">
+      <div class="modal-header">
+        <h3 id="update-modal-title">Nueva versión disponible</h3>
+        <button type="button" class="modal-close" id="btn-update-close-x" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="update-banner-box">
+          <div class="update-version-compare">
+            <span class="ver-old" id="upd-current-ver">v1.0.0</span>
+            <span>→</span>
+            <span class="ver-new" id="upd-latest-ver">v1.1.0</span>
+          </div>
+          <div style="font-size: 12px; color: var(--ink-secondary);" id="upd-release-date">
+            Publicada para mantenimiento en vivo
+          </div>
+        </div>
+
+        <p style="margin: 0 0 8px; font-weight: 700; font-size: 13px;">Novedades y mejoras incluidas:</p>
+        <ul id="upd-notes-list" style="margin: 0 0 14px; padding-left: 18px; font-size: 13px; color: var(--ink-secondary);"></ul>
+
+        <div style="font-size: 12px; background: #F3F4F6; padding: 9px 12px; border-radius: 6px; color: var(--ink-secondary);">
+          🔒 <strong>Tus datos están protegidos:</strong> El Rooming List, Reporte de Recepción y Stock de Bebidas se respaldan automáticamente antes de aplicar la actualización.
+        </div>
+
+        <div id="upd-progress-section" hidden style="margin-top: 14px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+            <span id="upd-progress-label">Descargando actualización en vivo...</span>
+            <span class="mono" id="upd-progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="upd-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btn-update-later">Hacerlo más tarde</button>
+        <button type="button" class="btn btn-primary" id="btn-update-now">Actualizar ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "name": "hotel-aris-iii-sistema",
+  "productName": "Hotel Aris III - Sistema de Control",
+  "version": "1.0.0",
+  "description": "Sistema de Administración y Control Hotelero para Hotel Aris III (Rooming List, Reporte de Recepción y Kárdex de Bebidas por Turno)",
+  "main": "electron/main.js",
+  "author": "Hotel Aris E.I.R.LTDA.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "preview": "node server/server.js",
+    "dev": "node server/server.js",
+    "pack": "electron-builder --dir",
+    "dist:win": "electron-builder --win nsis",
+    "dist:linux": "electron-builder --linux AppImage"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "pe.com.hotelaris.control",
+    "productName": "Hotel Aris III",
+    "copyright": "Copyright © 2026 Hotel Aris E.I.R.LTDA.",
+    "asar": true,
+    "files": [
+      "electron/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Gersonpro23",
+        "repo": "hotel-aris-sistema",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Hotel-Aris-III-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hotel Aris III"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office"
+    }
+  }
+}
