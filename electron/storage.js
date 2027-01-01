@@ -51,7 +51,8 @@ class HotelStorage {
     fs.renameSync(tmpFile, this.dbFile);
 
     if (options.createDailyBackup) {
-      const dayStamp = new Date().toISOString().slice(0, 10);
+      const now = new Date();
+      const dayStamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const dailyFile = path.join(this.backupDir, `auto-respaldo-${dayStamp}.json`);
       if (!fs.existsSync(dailyFile)) {
         fs.writeFileSync(dailyFile, serialized, 'utf8');

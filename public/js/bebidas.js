@@ -1,4 +1,4 @@
-import { esc, formatDateDMY, formatMoneyAlways, getCurrentTime12h, addDaysISO, uid, showToast } from './utils.js';
+import { esc, formatDateDMY, formatMoneyAlways, getCurrentTime12h, addDaysISO, uid, showToast, askConfirm } from './utils.js';
 
 export function ensureDayBeverages(db, dateStr) {
   if (!db.beverageReports) db.beverageReports = {};
@@ -123,7 +123,7 @@ export function renderBeveragesView(ctx) {
     roomsList.innerHTML = (db.rooms || [])
       .map(
         (r) =>
-          `<option value="HAB ${r.number}">${r.guestName ? `${r.guestName} (${r.status})` : r.type}</option>`
+          `<option value="HAB ${esc(r.number)}">${esc(r.guestName ? `${r.guestName} (${r.status})` : r.type)}</option>`
       )
       .join('');
   }
@@ -385,8 +385,13 @@ export function renderBeveragesView(ctx) {
     btn.addEventListener('click', async () => {
       const sh = btn.dataset.noteShift;
       const noteId = btn.dataset.delNote;
+      const note = dayRep[sh].notes.find((n) => n.id === noteId);
+      const item = note?.prodId ? dayRep[sh].items[note.prodId] : null;
+      if (item && !(await askConfirm('¿Anular esta venta? El stock se devolverá.'))) return;
+      if (item) item.sold = Math.max(0, (Number(item.sold) || 0) - note.qty);
       dayRep[sh].notes = dayRep[sh].notes.filter((n) => n.id !== noteId);
-      await ctx.persistAndRender('Línea de observación eliminada');
+      reconcileShiftCarryOver(dayRep, products);
+      await ctx.persistAndRender(item ? 'Venta anulada y stock devuelto' : 'Línea de observación eliminada');
     });
   });
 }
@@ -418,7 +423,9 @@ export function initBeverageToolbar(ctx) {
       id: uid('sale'),
       text: `${qty} ${prod.name} - ${target} - ${nowTime}`,
       highlight: true,
-      time: nowTime
+      time: nowTime,
+      prodId,
+      qty
     });
 
     reconcileShiftCarryOver(dayRep, products);

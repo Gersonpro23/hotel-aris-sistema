@@ -186,6 +186,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+// La API no pide contraseña: solo se expone a la red si se define HOST a propósito
+server.listen(PORT, process.env.HOST || '127.0.0.1', () => {
   console.log(`Hotel Aris III — Servidor activo en http://localhost:${PORT}`);
 });

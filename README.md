@@ -17,7 +17,9 @@ npm install
 npm start
 ```
 
-### En modo Servidor Local / Red Local del Hotel:
+### En modo Servidor Local (solo en la misma PC):
+> Nota: la vista web guarda los datos en cada navegador; no se comparten entre PCs.
+
 ```bash
 node server/server.js
 ```

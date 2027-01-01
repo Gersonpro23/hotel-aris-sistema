@@ -4,6 +4,14 @@
  * catálogo oficial de bebidas, recepcionistas por turno y estado inicial.
  */
 
+function daysFromToday(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+const todayLocal = () => daysFromToday(0);
+const yesterdayLocal = () => daysFromToday(-1);
+
 const ROOM_BLUEPRINT = [
   // PLANTA BAJA
   { number: '101', floor: 'PLANTA BAJA', floorOrder: 1, type: 'STANDARD', baseRate: 70 },
@@ -72,7 +80,7 @@ function createEmptyRoom(bp) {
     checkInTime: '',      // ej. 2:00PM
     checkOutTime: '',     // ej. 12:00PM
     nights: '',
-    company: '',          // Compañía / Agencia (ej. TRANSBER)
+    company: '',          // Compañía / Agencia (ej. EMPRESA DEMO)
     plan: '',             // S/D, C/D
     rate: '',             // Tarifa S/
     notes: ''
@@ -80,7 +88,7 @@ function createEmptyRoom(bp) {
 }
 
 function createCleanDatabase() {
-  const today = '2026-12-31';
+  const today = todayLocal();
   const rooms = ROOM_BLUEPRINT.map(createEmptyRoom);
   return {
     meta: {
@@ -167,7 +175,7 @@ function createDayBeverageTemplate(products, receptionists, initialStocksMap = {
 
 function createSeedDatabase() {
   const db = createCleanDatabase();
-  const activeDate = '2026-12-31';
+  const activeDate = todayLocal();
   db.settings.activeDate = activeDate;
   db.settings.activeShift = 'C';
 
@@ -182,17 +190,17 @@ function createSeedDatabase() {
   setRoom('101', { status: 'BLOQUEADO', guestName: 'ALMACEN' });
   setRoom('102', { status: 'BLOQUEADO', guestName: 'ALMACEN' });
 
-  setRoom('201', { status: 'RESERVA', entryType: 'RESERVA', guestName: 'RESERVA 31/12/26', checkInDate: '2026-12-31', rate: 80 });
-  setRoom('202', { status: 'SUCIO', nationality: 'PERUANO', documentId: '25750403', checkInDate: '2026-12-30', checkInTime: '2:00PM', checkOutTime: '5:04', company: 'TRANSBER' });
+  setRoom('201', { status: 'RESERVA', entryType: 'RESERVA', guestName: 'RESERVA DEMO', checkInDate: todayLocal(), rate: 80 });
+  setRoom('202', { status: 'SUCIO', nationality: 'PERUANO', documentId: '00000001', checkInDate: yesterdayLocal(), checkInTime: '2:00PM', checkOutTime: '5:04', company: 'EMPRESA DEMO' });
   setRoom('203', {
     status: 'OCUPADA',
     entryType: 'DIRECTO',
     pax: 2,
-    guestName: 'SILVIO TEIXEIRA Y BRUNO TEIXEIRA',
+    guestName: 'HUESPED DEMO 01 Y DEMO 02',
     nationality: 'BRASILEÑA',
-    documentId: 'BR-884120',
-    checkInDate: '2026-12-30',
-    checkOutDate: '2026-12-31',
+    documentId: '00000002',
+    checkInDate: yesterdayLocal(),
+    checkOutDate: todayLocal(),
     checkInTime: '8:26AM',
     nights: 1,
     plan: 'S/D',
@@ -200,18 +208,18 @@ function createSeedDatabase() {
   });
   setRoom('204', { status: 'SUCIO' });
   setRoom('205', { status: 'SUCIO' });
-  setRoom('206', { status: 'BLOQUEADO', guestName: 'HIJO SRA CINTHYA' });
+  setRoom('206', { status: 'BLOQUEADO', guestName: 'USO INTERNO' });
 
-  setRoom('301', { status: 'BLOQUEADO', guestName: 'SRTA SUELI' });
+  setRoom('301', { status: 'BLOQUEADO', guestName: 'USO INTERNO' });
   setRoom('302', {
     status: 'OCUPADA',
     entryType: 'DIRECTO',
     pax: 1,
-    guestName: 'WILBER ANGEL (TRASLADADO DEL ALLISON)',
+    guestName: 'HUESPED DEMO 03 (TRASLADADO)',
     nationality: 'PERUANO',
-    documentId: '21446360',
-    checkInDate: '2026-12-30',
-    checkOutDate: '2026-12-31',
+    documentId: '00000003',
+    checkInDate: yesterdayLocal(),
+    checkOutDate: todayLocal(),
     checkInTime: '2:00PM',
     nights: 1,
     rate: 90
@@ -220,34 +228,34 @@ function createSeedDatabase() {
     status: 'OCUPADA',
     entryType: 'DIRECTO',
     pax: 1,
-    guestName: 'JHOAN FARFAN',
+    guestName: 'HUESPED DEMO 04',
     nationality: 'PERUANO',
-    documentId: '47155512',
-    checkInDate: '2026-12-30',
-    checkOutDate: '2026-12-31',
+    documentId: '00000004',
+    checkInDate: yesterdayLocal(),
+    checkOutDate: todayLocal(),
     checkInTime: '5:44AM',
     nights: 1,
     plan: 'S/D',
     rate: 110
   });
   setRoom('304', { status: 'SUCIO' });
-  setRoom('305', { status: 'RESERVA', entryType: 'RESERVA', guestName: 'LUIS VEINTANILLA VILLACORTA', checkInDate: '2026-12-31', rate: 90 });
+  setRoom('305', { status: 'RESERVA', entryType: 'RESERVA', guestName: 'HUESPED DEMO 05', checkInDate: todayLocal(), rate: 90 });
   setRoom('306', { status: 'BLOQUEADO', guestName: 'BLOQUEADO' });
 
   setRoom('401', { status: 'DISPONIBLE' });
   setRoom('402', { status: 'SUCIO' });
   setRoom('403', { status: 'DISPONIBLE' });
-  setRoom('404', { status: 'BLOQUEADO', guestName: 'CUÑADA SRA CINTHYA' });
+  setRoom('404', { status: 'BLOQUEADO', guestName: 'USO INTERNO' });
   setRoom('405', { status: 'SUCIO' });
   setRoom('406', {
     status: 'OCUPADA',
     entryType: 'DIRECTO',
     pax: 1,
-    guestName: 'WILFREDO PERLACIOS CAMPOS',
+    guestName: 'HUESPED DEMO 06',
     nationality: 'PERUANO',
-    documentId: '28272011',
-    checkInDate: '2026-12-30',
-    checkOutDate: '2026-12-31',
+    documentId: '00000005',
+    checkInDate: yesterdayLocal(),
+    checkOutDate: todayLocal(),
     checkInTime: '4:15PM',
     nights: 1,
     rate: 70
@@ -257,14 +265,14 @@ function createSeedDatabase() {
     status: 'OCUPADA',
     entryType: 'DIRECTO',
     pax: 1,
-    guestName: 'ROBINSON REATEGUI CHAVEZ',
+    guestName: 'HUESPED DEMO 07',
     nationality: 'PERUANO',
-    documentId: '41892033',
-    checkInDate: '2026-12-30',
-    checkOutDate: '2026-12-31',
+    documentId: '00000006',
+    checkInDate: yesterdayLocal(),
+    checkOutDate: todayLocal(),
     checkInTime: '8:20PM',
     nights: 1,
-    company: 'TRANSBER',
+    company: 'EMPRESA DEMO',
     rate: 90
   });
   setRoom('502', {
@@ -273,25 +281,25 @@ function createSeedDatabase() {
     pax: 2,
     guestName: '',
     nationality: 'PERUANA',
-    documentId: '44629760',
-    checkInDate: '2026-12-31',
+    documentId: '00000007',
+    checkInDate: todayLocal(),
     checkInTime: '12:53AM',
     checkOutTime: '6:39',
     plan: 'S/D',
     rate: 90
   });
-  setRoom('503', { status: 'BLOQUEADO', guestName: 'HERMANO SRA CINTHYA' });
+  setRoom('503', { status: 'BLOQUEADO', guestName: 'USO INTERNO' });
   setRoom('504', { status: 'DISPONIBLE' });
   setRoom('505', { status: 'SUCIO' });
   setRoom('506', {
     status: 'OCUPADA',
     entryType: 'DIRECTO',
     pax: 2,
-    guestName: 'EGLINTON RUIZ ALVARADO',
+    guestName: 'HUESPED DEMO 08',
     nationality: 'PERUANO',
-    documentId: '05417275',
-    checkInDate: '2026-12-30',
-    checkOutDate: '2027-01-02',
+    documentId: '00000008',
+    checkInDate: yesterdayLocal(),
+    checkOutDate: daysFromToday(2),
     checkInTime: '5:30PM',
     nights: 3,
     rate: 90
@@ -308,7 +316,7 @@ function createSeedDatabase() {
       {
         id: 'ing-1',
         room: '506',
-        guestName: 'EGLINTON RUIZ ALVARADO',
+        guestName: 'HUESPED DEMO 08',
         pax: 2,
         nationality: 'PERUANO',
         company: '',
@@ -319,10 +327,10 @@ function createSeedDatabase() {
       {
         id: 'ing-2',
         room: '501',
-        guestName: 'ROBINSON REATEGUI CHAVEZ',
+        guestName: 'HUESPED DEMO 07',
         pax: 1,
         nationality: 'PERUANO',
-        company: 'TRANSBER',
+        company: 'EMPRESA DEMO',
         rate: 90,
         time: '8:20PM',
         shift: 'B'
@@ -332,7 +340,7 @@ function createSeedDatabase() {
       {
         id: 'sal-1',
         room: '303',
-        guestName: 'JHOAN FARFAN',
+        guestName: 'HUESPED DEMO 04',
         pax: 1,
         nationality: 'PERUANO',
         company: '',
@@ -343,7 +351,7 @@ function createSeedDatabase() {
       {
         id: 'sal-2',
         room: '302',
-        guestName: 'WILBER ANGEL',
+        guestName: 'HUESPED DEMO 03',
         pax: 1,
         nationality: 'PERUANO',
         company: '',
@@ -381,7 +389,7 @@ function createSeedDatabase() {
       notes: [
         { id: 'na-1', text: '1 FANTA ROJA Y 1 AGUA SIN GAS - SUELI', highlight: false, time: '08:45AM' },
         { id: 'na-2', text: '2 COCA COLA Y 2 AGUA CON GAS - HAB 503 - 10:10AM', highlight: true, time: '10:10AM' },
-        { id: 'na-3', text: 'V.P 2 COCA COLA BB01- 11751', highlight: true, time: '11:30AM' }
+        { id: 'na-3', text: 'V.P 2 COCA COLA BB00-00000', highlight: true, time: '11:30AM' }
       ]
     },
     B: {

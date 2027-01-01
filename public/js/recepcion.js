@@ -1,4 +1,4 @@
-import { esc, formatDateDMY, formatMoneyAlways, getCurrentTime12h, uid } from './utils.js';
+import { esc, formatDateDMY, formatMoneyAlways, getCurrentTime12h, uid, askConfirm } from './utils.js';
 import { ensureDayReceptionLog } from './rooming.js';
 
 export function renderReceptionView(ctx) {
@@ -204,6 +204,7 @@ export function renderReceptionView(ctx) {
     btn.addEventListener('click', async () => {
       const section = btn.dataset.delRec;
       const targetId = btn.dataset.id;
+      if (!(await askConfirm('¿Quitar esta fila del Reporte de Recepción?'))) return;
       log[section] = (log[section] || []).filter((x) => x.id !== targetId);
       await ctx.persistAndRender('Registro eliminado del Reporte de Recepción');
     });

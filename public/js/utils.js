@@ -66,3 +66,23 @@ export function showToast(message) {
     setTimeout(() => el.remove(), 260);
   }, 3200);
 }
+
+export function localISODate(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function askConfirm(message, okLabel = 'Sí, continuar') {
+  return new Promise((resolve) => {
+    const dlg = document.createElement('dialog');
+    dlg.style.cssText = 'border:0; border-radius:10px; padding:20px; max-width:420px;';
+    dlg.innerHTML = `<form method="dialog">
+      <p style="margin:0 0 16px;">${esc(message)}</p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-sm" value="no" autofocus>Cancelar</button>
+        <button class="btn btn-sm btn-primary" value="si">${esc(okLabel)}</button>
+      </div></form>`;
+    dlg.addEventListener('close', () => { dlg.remove(); resolve(dlg.returnValue === 'si'); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  });
+}

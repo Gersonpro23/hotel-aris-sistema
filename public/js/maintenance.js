@@ -1,5 +1,5 @@
 import { Backend } from './api.js';
-import { esc, formatMoneyAlways, uid, showToast } from './utils.js';
+import { esc, formatMoneyAlways, uid, showToast, askConfirm } from './utils.js';
 
 export async function renderMaintenanceView(ctx) {
   const { db, appInfo } = ctx;
@@ -252,6 +252,7 @@ export async function renderMaintenanceView(ctx) {
   container.querySelectorAll('[data-restore-file]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const fname = btn.dataset.restoreFile;
+      if (!(await askConfirm(`¿Restaurar ${fname}? Se reemplazarán los datos actuales.`))) return;
       const restored = await Backend.restoreBackup(fname);
       ctx.replaceDb(restored);
       ctx.renderAll();
@@ -260,6 +261,7 @@ export async function renderMaintenanceView(ctx) {
   });
 
   document.getElementById('btn-reset-clean').addEventListener('click', async () => {
+    if (!(await askConfirm('¿Vaciar las habitaciones y los reportes? Antes se guardará un respaldo.'))) return;
     const cleanDb = await Backend.resetClean();
     ctx.replaceDb(cleanDb);
     ctx.renderAll();
@@ -267,6 +269,7 @@ export async function renderMaintenanceView(ctx) {
   });
 
   document.getElementById('btn-reset-demo').addEventListener('click', async () => {
+    if (!(await askConfirm('¿Reemplazar los datos reales por datos de ejemplo? Antes se guardará un respaldo.'))) return;
     const demoDb = await Backend.resetDemo();
     ctx.replaceDb(demoDb);
     ctx.renderAll();

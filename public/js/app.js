@@ -1,5 +1,5 @@
 import { Backend } from './api.js';
-import { showToast } from './utils.js';
+import { showToast, esc } from './utils.js';
 import { renderRoomingView, openRoomModal, initRoomingForms } from './rooming.js';
 import { renderReceptionView, openManualReceptionModal, initReceptionForm } from './recepcion.js';
 import { renderBeveragesView, initBeverageToolbar, ensureDayBeverages } from './bebidas.js';
@@ -70,7 +70,7 @@ function syncHeaderControls() {
 
   const staffList = document.getElementById('staff-datalist');
   const names = db.settings.staffList || ['SUELI RODRIGUEZ', 'LIA GUEDEZ', 'LUCIANO GUEDEZ'];
-  staffList.innerHTML = names.map((n) => `<option value="${n}"></option>`).join('');
+  staffList.innerHTML = names.map((n) => `<option value="${esc(n)}"></option>`).join('');
 }
 
 function switchTab(tabName) {
@@ -107,7 +107,7 @@ function openLiveUpdateModal(updateInfo) {
   const notes = Array.isArray(updateInfo.notes) && updateInfo.notes.length
     ? updateInfo.notes
     : ['Mejoras de mantenimiento y estabilidad del sistema.'];
-  notesUl.innerHTML = notes.map((n) => `<li style="margin-bottom:4px;">${n}</li>`).join('');
+  notesUl.innerHTML = notes.map((n) => `<li style="margin-bottom:4px;">${esc(n)}</li>`).join('');
 
   document.getElementById('upd-progress-section').hidden = true;
   document.getElementById('upd-progress-bar').style.width = '0%';
@@ -302,7 +302,11 @@ function bindGlobalEvents() {
   });
 
   document.getElementById('btn-quick-checkin').addEventListener('click', () => {
-    const firstFree = ctx.db.rooms.find((r) => r.status === 'DISPONIBLE') || ctx.db.rooms[0];
+    const firstFree = ctx.db.rooms.find((r) => r.status === 'DISPONIBLE');
+    if (!firstFree) {
+      showToast('No hay habitaciones disponibles para un nuevo ingreso.');
+      return;
+    }
     openRoomModal(ctx, firstFree.number, 'checkin');
   });
 

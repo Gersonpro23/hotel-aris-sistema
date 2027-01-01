@@ -1,4 +1,4 @@
-import { esc, formatDateDMY, formatMoney, getCurrentTime12h, addDaysISO, calcNights, uid, showToast } from './utils.js';
+import { esc, formatDateDMY, formatMoney, getCurrentTime12h, addDaysISO, calcNights, uid, showToast, askConfirm } from './utils.js';
 
 const STATUS_LABELS = {
   DISPONIBLE: 'DISPONIBLE',
@@ -534,6 +534,7 @@ export function openRoomModal(ctx, roomNum, mode = 'edit') {
     }
   };
 
+  modal.dataset.mode = mode;
   populateFields(roomNum || db.rooms[0].number, mode);
 
   selectRoom.onchange = () => {
@@ -550,7 +551,7 @@ export function openRoomChangeModal(ctx, fromRoomNum) {
   if (!fromRoom) return;
 
   const availableRooms = db.rooms.filter(
-    (r) => r.number !== fromRoomNum && (r.status === 'DISPONIBLE' || r.status === 'RESERVA')
+    (r) => r.number !== fromRoomNum && r.status === 'DISPONIBLE'
   );
 
   if (availableRooms.length === 0) {
@@ -587,6 +588,7 @@ export function initRoomingForms(ctx) {
   document.getElementById('room-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { db, persistAndRender } = ctx;
+    const modal = document.getElementById('room-modal');
     const roomNum = document.getElementById('rf-room-select').value;
     const room = db.rooms.find((r) => r.number === roomNum);
     if (!room) return;
@@ -594,6 +596,15 @@ export function initRoomingForms(ctx) {
     const prevStatus = room.status;
     const newStatus = document.getElementById('rf-status').value;
     const guestName = document.getElementById('rf-guest-name').value.trim().toUpperCase();
+
+    if (modal.dataset.mode !== 'edit' && prevStatus === 'OCUPADA') {
+      showToast(`La Hab. ${roomNum} está ocupada. Registra primero la salida o elige otra.`);
+      return;
+    }
+    if (prevStatus === 'OCUPADA' && newStatus !== 'OCUPADA') {
+      const ok = await askConfirm(`La Hab. ${roomNum} está ocupada. Así NO se anotará la salida en Recepción. ¿Continuar?`);
+      if (!ok) return;
+    }
 
     room.type = document.getElementById('rf-type').value;
     room.status = newStatus;
