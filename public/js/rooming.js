@@ -1,10 +1,27 @@
 import { esc, formatDateDMY, formatMoney, getCurrentTime12h, addDaysISO, calcNights, uid, showToast, askConfirm, localISODate } from './utils.js';
+import { findReservation, nextReservation, startReservation, bindReservationButtons } from './reservas.js';
 
 const CHECKOUT_HOUR = 13; // 1:00 PM
 
-// Sin fecha de salida registrada, se espera que salga al día siguiente del ingreso
+const NEW_DAY_HOUR = 6;
+
+// Llegó de madrugada (antes de las 6:00 AM): su día termina esa misma tarde
+function isEarlyArrival(room) {
+  const m = String(room.checkInTime || '').match(/^(\d{1,2}):\d{2}\s*([AP])/i);
+  return Boolean(m) && m[2].toUpperCase() === 'A' && Number(m[1]) % 12 < NEW_DAY_HOUR;
+}
+
+// Sin fecha de salida registrada: 1:00 PM del mismo día (madrugada) o del siguiente
 function dueDate(room) {
-  return room.checkOutDate || addDaysISO(room.checkInDate || localISODate(), 1);
+  const inDate = room.checkInDate || localISODate();
+  return room.checkOutDate || addDaysISO(inDate, isEarlyArrival(room) ? 0 : 1);
+}
+
+// Días cobrables de estadía según la regla de la 1:00 PM
+function stayDays(room, outDate) {
+  if (!room.checkInDate) return '';
+  const diff = Math.round((Date.parse(outDate) - Date.parse(room.checkInDate)) / 86400000);
+  return Math.max(1, diff + (isEarlyArrival(room) ? 1 : 0));
 }
 
 export function renderCheckoutAlerts(ctx) {
@@ -22,18 +39,30 @@ export function renderCheckoutAlerts(ctx) {
         <button type="button" class="btn btn-sm btn-primary" data-leave="${esc(r.number)}">Marcar salida</button>
       </div>`;
     })
-    .join('');
+    .join('') +
+    (ctx.db.reservations || [])
+      .filter((r) => r.fromDate <= today)
+      .map((r) => `<div class="checkout-alert">
+        <span><strong>Hab. ${esc(r.roomNumber)}</strong> ${esc(r.guestName)}: ${r.fromDate < today ? `debía llegar el ${formatDateDMY(r.fromDate)}` : 'reserva para hoy'}</span>
+        <button type="button" class="btn btn-sm" data-res-del="${esc(r.id)}">Cancelar reserva</button>
+        <button type="button" class="btn btn-sm btn-primary" data-res-in="${esc(r.id)}">Registrar ingreso</button>
+      </div>`)
+      .join('');
   box.hidden = !html;
   if (box.dataset.html === html) return; // no redibujar mientras se hace clic
   box.dataset.html = html;
   box.innerHTML = html;
 
+  bindReservationButtons(ctx, box);
   box.querySelectorAll('[data-extend]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const room = ctx.db.rooms.find((r) => r.number === btn.dataset.extend);
       if (!room || room.status !== 'OCUPADA') return;
-      room.checkOutDate = addDaysISO(dueDate(room), 1);
-      room.nights = calcNights(room.checkInDate, room.checkOutDate);
+      const newDate = addDaysISO(dueDate(room), 1);
+      const clash = findReservation(ctx.db, room.number, dueDate(room), newDate);
+      if (clash && !(await askConfirm(`La Hab. ${room.number} está reservada por ${clash.guestName} desde el ${formatDateDMY(clash.fromDate)}. ¿Ampliar igual?`))) return;
+      room.checkOutDate = newDate;
+      room.nights = stayDays(room, newDate);
       await ctx.persistAndRender(`Hab. ${room.number}: estadía ampliada hasta el ${formatDateDMY(room.checkOutDate)}`);
     });
   });
@@ -346,6 +375,7 @@ function renderFloorCards(ctx, rooms, container) {
                   }
                 </div>
                 ${r.status === 'OCUPADA' && r.consumos?.length ? `<div class="room-card-drinks">Bebidas: ${r.consumos.reduce((a, c) => a + c.qty, 0)}</div>` : ''}
+                ${nextReservation(ctx.db, r.number) ? `<div class="room-card-drinks">Reserva: ${formatDateDMY(nextReservation(ctx.db, r.number).fromDate)}</div>` : ''}
                 <div class="room-card-meta">
                   ${r.documentId ? `<span class="mono">DNI: ${esc(r.documentId)}</span>` : ''}
                   ${r.pax ? `<span>${esc(r.pax)} PAX</span>` : ''}
@@ -377,6 +407,7 @@ function bindRoomActions(ctx, container) {
       e.stopPropagation();
       const act = btn.dataset.act;
       const roomNum = btn.dataset.room;
+      if (act === 'reserve') return startReservation(ctx, roomNum);
       handleQuickRoomAction(ctx, act, roomNum);
     });
   });
@@ -460,7 +491,7 @@ export async function handleQuickRoomAction(ctx, act, roomNum) {
       shift: db.settings.activeShift,
       checkInDate: room.checkInDate,
       checkOutDate: localISODate(),
-      nights: calcNights(room.checkInDate, localISODate()),
+      nights: stayDays(room, localISODate()),
       consumos: consumosText(room.consumos)
     });
 
@@ -609,6 +640,7 @@ export function openRoomModal(ctx, roomNum, mode = 'edit') {
   };
 
   modal.dataset.mode = mode;
+  delete modal.dataset.reservationId;
   document.getElementById('room-form').classList.remove('show-all');
   populateFields(roomNum || db.rooms[0].number, mode);
 
@@ -640,7 +672,7 @@ export function openRoomChangeModal(ctx, fromRoomNum) {
   )}</strong> desde la <strong>Habitación ${esc(fromRoomNum)} (${esc(fromRoom.type)})</strong>.`;
 
   document.getElementById('rc-to-room').innerHTML = availableRooms
-    .map((r) => `<option value="${r.number}">Hab. ${r.number} — ${r.type} (${r.floor})</option>`)
+    .map((r) => `<option value="${r.number}">Hab. ${r.number} — ${r.type} (${r.floor})${nextReservation(db, r.number) ? ` • reservada ${formatDateDMY(nextReservation(db, r.number).fromDate)}` : ''}</option>`)
     .join('');
 
   document.getElementById('rc-reason').value = '';
@@ -680,6 +712,16 @@ export function initRoomingForms(ctx) {
       const ok = await askConfirm(`La Hab. ${roomNum} está ocupada. Así NO se anotará la salida en Recepción. ¿Continuar?`);
       if (!ok) return;
     }
+
+    // No pisar la reserva de otra persona sin avisar
+    const resId = modal.dataset.reservationId;
+    if (newStatus === 'OCUPADA' && prevStatus !== 'OCUPADA') {
+      const inDate = document.getElementById('rf-in-date').value || localISODate();
+      const outDate = document.getElementById('rf-out-date').value || addDaysISO(inDate, 1);
+      const clash = findReservation(db, roomNum, inDate, outDate, resId);
+      if (clash && !(await askConfirm(`La Hab. ${roomNum} está reservada por ${clash.guestName} desde el ${formatDateDMY(clash.fromDate)}. ¿Registrar igual?`))) return;
+    }
+    if (resId && newStatus === 'OCUPADA') db.reservations = db.reservations.filter((r) => r.id !== resId);
 
     room.type = document.getElementById('rf-type').value;
     room.status = newStatus;

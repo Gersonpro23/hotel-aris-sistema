@@ -204,6 +204,9 @@
           <span class="tab-count" id="badge-ocupadas">0/30</span>
         </button>
 
+        <button type="button" class="nav-tab" data-tab="reservas" role="tab" aria-selected="false">
+          <span>Reservas</span>
+        </button>
         <button type="button" class="nav-tab" data-tab="recepcion" id="tab-btn-recepcion" role="tab" aria-selected="false">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
@@ -302,6 +305,23 @@
       </section>
 
       <!-- Vista 2: REPORTE DE RECEPCIÓN -->
+      <section id="view-reservas" class="module-view" hidden>
+        <form id="res-form" class="res-form" novalidate>
+          <label>Habitación<select id="res-room" class="select-input"></select></label>
+          <label>Nombre del huésped<input id="res-name" class="text-input" /></label>
+          <label>Llegada<input type="date" id="res-from" class="text-input" /></label>
+          <label>Salida (opcional)<input type="date" id="res-to" class="text-input" /></label>
+          <label>DNI (opcional)<input id="res-doc" class="text-input" /></label>
+          <label>Teléfono (opcional)<input id="res-phone" class="text-input" /></label>
+          <label class="res-wide">Nota (opcional)<input id="res-notes" class="text-input" /></label>
+          <div class="res-wide res-actions">
+            <button type="submit" class="btn btn-primary" id="res-submit">Guardar reserva</button>
+            <button type="button" class="btn" id="res-clear">Limpiar</button>
+          </div>
+        </form>
+        <div id="res-list"></div>
+      </section>
+
       <section id="view-recepcion" class="module-view" hidden>
         <div class="panel">
           <div class="panel-header">

@@ -1908,3 +1908,14 @@ textarea {
 .room-card-drinks { font-size: 11.5px; color: var(--ink-secondary); }
 .rf-consumos { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 8px; }
 .consumo-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; }
+
+.res-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; padding: 16px; background: #fff; border: 1px solid var(--border-subtle); border-radius: 12px; margin-bottom: 14px; }
+.res-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
+.res-wide { grid-column: 1 / -1; }
+.res-table { width: 100%; border-collapse: collapse; background: #fff; }
+.res-table th, .res-table td { padding: 8px 10px; border: 1px solid var(--border-subtle); text-align: left; }
+.res-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.res-empty { padding: 16px; color: var(--ink-muted); }
+@media print { #view-reservas { display: none; } }
+.res-table td.res-actions { display: table-cell; white-space: nowrap; }
+.res-table td.res-actions .btn { margin-right: 4px; }

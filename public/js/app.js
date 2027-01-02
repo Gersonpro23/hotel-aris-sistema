@@ -6,6 +6,7 @@ import { renderBeveragesView, initBeverageToolbar, ensureDayBeverages } from './
 import { renderMaintenanceView } from './maintenance.js';
 import { printActiveModuleSheet } from './printOfficial.js';
 import { initAuthFlow } from './auth.js';
+import { renderReservationsView, initReservationForm } from './reservas.js';
 
 const ctx = {
   db: null,
@@ -40,6 +41,7 @@ const ctx = {
     renderRoomingView(ctx);
     renderReceptionView(ctx);
     renderBeveragesView(ctx);
+    renderReservationsView(ctx);
     if (ctx.ui.activeTab === 'mantenimiento') {
       renderMaintenanceView(ctx);
     }
@@ -92,7 +94,7 @@ function switchTab(tabName) {
     btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
   });
 
-  const views = ['rooming', 'recepcion', 'bebidas', 'mantenimiento'];
+  const views = ['rooming', 'reservas', 'recepcion', 'bebidas', 'mantenimiento'];
   for (const v of views) {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== tabName;
@@ -353,6 +355,7 @@ async function bootstrap() {
 
   initRoomingForms(ctx);
   initReceptionForm(ctx);
+  initReservationForm(ctx);
   initBeverageToolbar(ctx);
   bindGlobalEvents();
 
