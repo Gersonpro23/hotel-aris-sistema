@@ -45,6 +45,25 @@ export function renderCheckoutAlerts(ctx) {
   });
 }
 
+const consumosText = (list = []) => list.map((c) => `${c.qty} ${c.name}`).join(', ');
+
+function renderRoomConsumos(ctx, room) {
+  const box = document.getElementById('rf-consumos');
+  const list = room.status === 'OCUPADA' ? room.consumos || [] : [];
+  box.hidden = list.length === 0;
+  box.innerHTML = `<strong>Bebidas del huésped</strong>` + list
+    .map((c) => `<div class="consumo-row"><span>${esc(c.qty)} ${esc(c.name)} <small>${esc(c.time)}</small></span>
+      <button type="button" class="btn btn-xs" data-del-consumo="${esc(c.id)}">Quitar</button></div>`)
+    .join('');
+  box.querySelectorAll('[data-del-consumo]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      room.consumos = room.consumos.filter((c) => c.id !== btn.dataset.delConsumo);
+      await ctx.persistAndRender('Bebida quitada de la habitación');
+      renderRoomConsumos(ctx, room);
+    });
+  });
+}
+
 const STATUS_LABELS = {
   DISPONIBLE: 'DISPONIBLE',
   OCUPADA: 'OCUPADA',
@@ -326,6 +345,7 @@ function renderFloorCards(ctx, rooms, container) {
                       : 'Lista para ingreso inmediato'
                   }
                 </div>
+                ${r.status === 'OCUPADA' && r.consumos?.length ? `<div class="room-card-drinks">Bebidas: ${r.consumos.reduce((a, c) => a + c.qty, 0)}</div>` : ''}
                 <div class="room-card-meta">
                   ${r.documentId ? `<span class="mono">DNI: ${esc(r.documentId)}</span>` : ''}
                   ${r.pax ? `<span>${esc(r.pax)} PAX</span>` : ''}
@@ -440,11 +460,13 @@ export async function handleQuickRoomAction(ctx, act, roomNum) {
       shift: db.settings.activeShift,
       checkInDate: room.checkInDate,
       checkOutDate: localISODate(),
-      nights: calcNights(room.checkInDate, localISODate())
+      nights: calcNights(room.checkInDate, localISODate()),
+      consumos: consumosText(room.consumos)
     });
 
     // Al salir el huésped, la habitación queda automáticamente en SUCIO para limpieza
     room.status = 'SUCIO';
+    room.consumos = [];
     room.checkOutTime = getCurrentTime12h();
     room.checkOutDate = localISODate();
     room.guestName = '';
@@ -557,6 +579,8 @@ export function openRoomModal(ctx, roomNum, mode = 'edit') {
       document.getElementById('rf-rate').value = r.rate || '';
       document.getElementById('rf-log-reception').checked = r.status !== 'OCUPADA';
     }
+
+    renderRoomConsumos(ctx, r);
 
     // Botones auxiliares a la izquierda del pie del modal
     const leftBox = document.getElementById('room-modal-left-actions');
@@ -689,6 +713,8 @@ export function initRoomingForms(ctx) {
       room.rate = '';
     }
 
+    if (newStatus !== 'OCUPADA') room.consumos = [];
+
     const shouldLog = document.getElementById('rf-log-reception').checked;
     if (newStatus === 'OCUPADA' && shouldLog && (prevStatus !== 'OCUPADA' || guestName)) {
       const log = ensureDayReceptionLog(db, db.settings.activeDate);
@@ -741,6 +767,8 @@ export function initRoomingForms(ctx) {
     toRoom.company = fromRoom.company;
     toRoom.plan = fromRoom.plan;
     toRoom.rate = fromRoom.rate;
+    toRoom.consumos = fromRoom.consumos || [];
+    fromRoom.consumos = [];
 
     // Limpiar habitación origen
     fromRoom.status = oldStatus;

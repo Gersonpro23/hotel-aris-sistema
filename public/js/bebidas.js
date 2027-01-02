@@ -389,6 +389,9 @@ export function renderBeveragesView(ctx) {
       const item = note?.prodId ? dayRep[sh].items[note.prodId] : null;
       if (item && !(await askConfirm('¿Anular esta venta? El stock se devolverá.'))) return;
       if (item) item.sold = Math.max(0, (Number(item.sold) || 0) - note.qty);
+      if (item) {
+        for (const r of db.rooms) if (r.consumos) r.consumos = r.consumos.filter((c) => c.id !== noteId);
+      }
       dayRep[sh].notes = dayRep[sh].notes.filter((n) => n.id !== noteId);
       reconcileShiftCarryOver(dayRep, products);
       await ctx.persistAndRender(item ? 'Venta anulada y stock devuelto' : 'Línea de observación eliminada');
@@ -419,8 +422,14 @@ export function initBeverageToolbar(ctx) {
 
     item.sold = (Number(item.sold) || 0) + qty;
     const nowTime = getCurrentTime12h();
+    const noteId = uid('sale');
+    const roomNum = target.match(/^HAB\.?\s*(\d{3})\b/)?.[1];
+    const guestRoom = db.rooms.find((r) => r.number === roomNum && r.status === 'OCUPADA');
+    if (guestRoom) {
+      (guestRoom.consumos ||= []).push({ id: noteId, name: prod.name, qty, time: nowTime });
+    }
     dayRep[sh].notes.push({
-      id: uid('sale'),
+      id: noteId,
       text: `${qty} ${prod.name} - ${target} - ${nowTime}`,
       highlight: true,
       time: nowTime,
@@ -432,6 +441,7 @@ export function initBeverageToolbar(ctx) {
     document.getElementById('qs-qty').value = '1';
     document.getElementById('qs-target').value = '';
 
-    await persistAndRender(`Venta registrada en Turno "${sh}": ${qty} ${prod.name} (${target})`);
+    const where = guestRoom ? `cargada al huésped de la Hab. ${roomNum}` : target;
+    await persistAndRender(`Venta registrada en Turno "${sh}": ${qty} ${prod.name} (${where})`);
   });
 }

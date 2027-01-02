@@ -87,7 +87,7 @@ export function renderReceptionView(ctx) {
                       (row) => `
                   <tr>
                     <td class="room-num-cell">${esc(row.room)}</td>
-                    <td style="font-weight:700;">${esc(row.guestName)}${row.checkOutDate ? `<div style="font-weight:500; font-size:11px; color:var(--ink-muted);">Del ${formatDateDMY(row.checkInDate)} al ${formatDateDMY(row.checkOutDate)}${row.nights ? ` • ${row.nights} noche(s)` : ''}</div>` : ''}</td>
+                    <td style="font-weight:700;">${esc(row.guestName)}${row.consumos ? `<div style="font-weight:500; font-size:11px;">Bebidas: ${esc(row.consumos)}</div>` : ''}${row.checkOutDate ? `<div style="font-weight:500; font-size:11px; color:var(--ink-muted);">Del ${formatDateDMY(row.checkInDate)} al ${formatDateDMY(row.checkOutDate)}${row.nights ? ` • ${row.nights} noche(s)` : ''}</div>` : ''}</td>
                     <td class="mono" style="text-align:center;">${esc(row.pax)}</td>
                     <td>${esc(row.nationality)}</td>
                     <td>${esc(row.company)}</td>
@@ -140,7 +140,7 @@ export function renderReceptionView(ctx) {
                       (row) => `
                   <tr>
                     <td class="room-num-cell">${esc(row.room)}</td>
-                    <td style="font-weight:700;">${esc(row.guestName)}${row.checkOutDate ? `<div style="font-weight:500; font-size:11px; color:var(--ink-muted);">Del ${formatDateDMY(row.checkInDate)} al ${formatDateDMY(row.checkOutDate)}${row.nights ? ` • ${row.nights} noche(s)` : ''}</div>` : ''}</td>
+                    <td style="font-weight:700;">${esc(row.guestName)}${row.consumos ? `<div style="font-weight:500; font-size:11px;">Bebidas: ${esc(row.consumos)}</div>` : ''}${row.checkOutDate ? `<div style="font-weight:500; font-size:11px; color:var(--ink-muted);">Del ${formatDateDMY(row.checkInDate)} al ${formatDateDMY(row.checkOutDate)}${row.nights ? ` • ${row.nights} noche(s)` : ''}</div>` : ''}</td>
                     <td class="mono" style="text-align:center;">${esc(row.pax)}</td>
                     <td>${esc(row.nationality)}</td>
                     <td>${esc(row.company)}</td>
