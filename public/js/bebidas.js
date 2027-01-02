@@ -1,4 +1,4 @@
-import { esc, formatDateDMY, formatMoneyAlways, getCurrentTime12h, addDaysISO, uid, showToast, askConfirm } from './utils.js';
+import { esc, formatDateDMY, formatMoneyAlways, getCurrentTime12h, uid, showToast, askConfirm } from './utils.js';
 
 export function ensureDayBeverages(db, dateStr) {
   if (!db.beverageReports) db.beverageReports = {};
@@ -433,26 +433,5 @@ export function initBeverageToolbar(ctx) {
     document.getElementById('qs-target').value = '';
 
     await persistAndRender(`Venta registrada en Turno "${sh}": ${qty} ${prod.name} (${target})`);
-  });
-
-  document.getElementById('btn-carry-next-day').addEventListener('click', async () => {
-    const { db, persistAndRender } = ctx;
-    const products = (db.products || []).filter((p) => p.active !== false);
-    const currentDayRep = ensureDayBeverages(db, db.settings.activeDate);
-    reconcileShiftCarryOver(currentDayRep, products);
-
-    const nextDate = addDaysISO(db.settings.activeDate, 1);
-    const nextRep = ensureDayBeverages(db, nextDate);
-
-    // Forzar copia exacta del Stock de Cierre de Turno C al Stock de Inicio de Turno A del nuevo día
-    for (const p of products) {
-      nextRep.A.items[p.id].startStock = calcClosingStock(currentDayRep.C.items[p.id]);
-    }
-    reconcileShiftCarryOver(nextRep, products);
-
-    db.settings.activeDate = nextDate;
-    db.settings.activeShift = 'A';
-
-    await persistAndRender(`Stock de cierre trasladado al nuevo día ${formatDateDMY(nextDate)} (Turno "A")`);
   });
 }

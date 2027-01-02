@@ -1,4 +1,49 @@
-import { esc, formatDateDMY, formatMoney, getCurrentTime12h, addDaysISO, calcNights, uid, showToast, askConfirm } from './utils.js';
+import { esc, formatDateDMY, formatMoney, getCurrentTime12h, addDaysISO, calcNights, uid, showToast, askConfirm, localISODate } from './utils.js';
+
+const CHECKOUT_HOUR = 13; // 1:00 PM
+
+// Sin fecha de salida registrada, se espera que salga al día siguiente del ingreso
+function dueDate(room) {
+  return room.checkOutDate || addDaysISO(room.checkInDate || localISODate(), 1);
+}
+
+export function renderCheckoutAlerts(ctx) {
+  const box = document.getElementById('checkout-alerts');
+  const today = localISODate();
+  const pending = ctx.db.rooms.filter((r) => r.status === 'OCUPADA' && dueDate(r) <= today);
+  const html = pending
+    .map((r) => {
+      const due = dueDate(r);
+      const late = due < today || new Date().getHours() >= CHECKOUT_HOUR;
+      const text = due < today ? `debía salir el ${formatDateDMY(due)}` : late ? 'ya pasó su hora de salida (1:00 PM)' : 'sale hoy a la 1:00 PM';
+      return `<div class="checkout-alert ${late ? 'late' : ''}">
+        <span><strong>Hab. ${esc(r.number)}</strong> ${esc(r.guestName)}: ${text}</span>
+        <button type="button" class="btn btn-sm" data-extend="${esc(r.number)}">Ampliar 1 día</button>
+        <button type="button" class="btn btn-sm btn-primary" data-leave="${esc(r.number)}">Marcar salida</button>
+      </div>`;
+    })
+    .join('');
+  box.hidden = !html;
+  if (box.dataset.html === html) return; // no redibujar mientras se hace clic
+  box.dataset.html = html;
+  box.innerHTML = html;
+
+  box.querySelectorAll('[data-extend]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const room = ctx.db.rooms.find((r) => r.number === btn.dataset.extend);
+      if (!room || room.status !== 'OCUPADA') return;
+      room.checkOutDate = addDaysISO(dueDate(room), 1);
+      room.nights = calcNights(room.checkInDate, room.checkOutDate);
+      await ctx.persistAndRender(`Hab. ${room.number}: estadía ampliada hasta el ${formatDateDMY(room.checkOutDate)}`);
+    });
+  });
+  box.querySelectorAll('[data-leave]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const num = btn.dataset.leave;
+      if (await askConfirm(`¿Registrar la salida de la Hab. ${num}?`)) handleQuickRoomAction(ctx, 'checkout', num);
+    });
+  });
+}
 
 const STATUS_LABELS = {
   DISPONIBLE: 'DISPONIBLE',
@@ -392,19 +437,22 @@ export async function handleQuickRoomAction(ctx, act, roomNum) {
       company: room.company || '',
       rate: Number(room.rate) || 0,
       time: getCurrentTime12h(),
-      shift: db.settings.activeShift
+      shift: db.settings.activeShift,
+      checkInDate: room.checkInDate,
+      checkOutDate: localISODate(),
+      nights: calcNights(room.checkInDate, localISODate())
     });
 
     // Al salir el huésped, la habitación queda automáticamente en SUCIO para limpieza
     room.status = 'SUCIO';
     room.checkOutTime = getCurrentTime12h();
+    room.checkOutDate = localISODate();
     room.guestName = '';
     room.entryType = '';
     room.pax = '';
     room.nationality = '';
     room.documentId = '';
     room.checkInDate = '';
-    room.checkOutDate = '';
     room.checkInTime = '';
     room.nights = '';
     room.company = '';
@@ -452,8 +500,8 @@ export function openRoomModal(ctx, roomNum, mode = 'edit') {
       document.getElementById('rf-entry-type').value = 'DIRECTO';
       document.getElementById('rf-pax').value = r.type === 'DOBLE' || r.type === 'MATRIMONIAL' ? 2 : 1;
       document.getElementById('rf-in-date').value = db.settings.activeDate;
-      document.getElementById('rf-out-date').value = addDaysISO(db.settings.activeDate, 1);
-      document.getElementById('rf-nights').value = 1;
+      document.getElementById('rf-out-date').value = '';
+      document.getElementById('rf-nights').value = '';
       document.getElementById('rf-in-time').value = getCurrentTime12h();
       document.getElementById('rf-out-time').value = '';
       document.getElementById('rf-plan').value = 'S/D';
@@ -468,8 +516,8 @@ export function openRoomModal(ctx, roomNum, mode = 'edit') {
       document.getElementById('rf-entry-type').value = 'RESERVA';
       document.getElementById('rf-pax').value = r.pax || 1;
       document.getElementById('rf-in-date').value = db.settings.activeDate;
-      document.getElementById('rf-out-date').value = r.checkOutDate || addDaysISO(db.settings.activeDate, 1);
-      document.getElementById('rf-nights').value = r.nights || 1;
+      document.getElementById('rf-out-date').value = r.checkOutDate || '';
+      document.getElementById('rf-nights').value = r.nights || '';
       document.getElementById('rf-in-time').value = getCurrentTime12h();
       document.getElementById('rf-out-time').value = '';
       document.getElementById('rf-plan').value = r.plan || 'S/D';
@@ -484,8 +532,8 @@ export function openRoomModal(ctx, roomNum, mode = 'edit') {
       document.getElementById('rf-entry-type').value = 'RESERVA';
       document.getElementById('rf-pax').value = 1;
       document.getElementById('rf-in-date').value = db.settings.activeDate;
-      document.getElementById('rf-out-date').value = addDaysISO(db.settings.activeDate, 1);
-      document.getElementById('rf-nights').value = 1;
+      document.getElementById('rf-out-date').value = '';
+      document.getElementById('rf-nights').value = '';
       document.getElementById('rf-in-time').value = '';
       document.getElementById('rf-out-time').value = '';
       document.getElementById('rf-plan').value = 'S/D';

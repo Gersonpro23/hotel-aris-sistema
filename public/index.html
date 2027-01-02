@@ -102,7 +102,7 @@
           <div class="login-field">
             <label>Turno a operar</label>
             <div class="login-shift-selector" role="group" aria-label="Seleccionar turno de ingreso">
-              <button type="button" class="login-shift-opt active" data-login-shift="A">Turno "A"</button>
+              <button type="button" class="login-shift-opt" data-login-shift="A">Turno "A"</button>
               <button type="button" class="login-shift-opt" data-login-shift="B">Turno "B"</button>
               <button type="button" class="login-shift-opt" data-login-shift="C">Turno "C"</button>
             </div>
@@ -139,13 +139,13 @@
       <div class="shift-bar" role="region" aria-label="Control de fecha y turno activo">
         <div class="shift-control">
           <label for="active-date-input">Fecha</label>
-          <input type="date" id="active-date-input" class="mono" />
+          <input type="date" id="active-date-input" class="mono" disabled title="Se toma de la fecha de la PC" />
         </div>
 
         <div class="shift-pills" role="group" aria-label="Seleccionar turno">
-          <button type="button" class="shift-pill" data-shift="A" id="shift-btn-a">TURNO "A"</button>
-          <button type="button" class="shift-pill" data-shift="B" id="shift-btn-b">TURNO "B"</button>
-          <button type="button" class="shift-pill" data-shift="C" id="shift-btn-c">TURNO "C"</button>
+          <button type="button" class="shift-pill" data-shift="A" id="shift-btn-a" disabled>TURNO "A"</button>
+          <button type="button" class="shift-pill" data-shift="B" id="shift-btn-b" disabled>TURNO "B"</button>
+          <button type="button" class="shift-pill" data-shift="C" id="shift-btn-c" disabled>TURNO "C"</button>
         </div>
 
         <div class="shift-control">
@@ -153,6 +153,7 @@
           <input
             type="text"
             id="active-receptionist-input"
+            disabled
             list="staff-datalist"
             placeholder="Recepcionista"
             style="width: 132px;"
@@ -253,6 +254,8 @@
       </div>
     </nav>
 
+    <div id="checkout-alerts" class="checkout-alerts" role="status" hidden></div>
+
     <!-- Contenedor dinámico de vistas -->
     <main class="workspace" id="main-workspace">
       <!-- Vista 1: ROOMING DIARIO -->
@@ -307,6 +310,7 @@
               <p id="recepcion-subtitle-meta">Se actualiza automáticamente con cada Check-In, Salida o Cambio del Rooming List.</p>
             </div>
             <div class="filter-bar">
+              <input type="date" id="recepcion-date" class="text-input mono" title="Ver el reporte de otra fecha" />
               <select id="recepcion-shift-filter" class="select-input">
                 <option value="ALL">Todo el día (Turnos A, B y C)</option>
                 <option value="A">Solo Turno "A"</option>
@@ -355,9 +359,6 @@
           </div>
           <button type="button" class="btn btn-primary" id="btn-register-beverage-sale">
             + Registrar Venta y Anotar
-          </button>
-          <button type="button" class="btn btn-dark" id="btn-carry-next-day" title="Pasa el Stock de Cierre del Turno C al Stock de Inicio del Turno A del día siguiente">
-            ⏭ Pasar Cierre al Día Siguiente
           </button>
         </div>
 
@@ -447,7 +448,7 @@
               <input type="date" id="rf-in-date" class="text-input mono" />
             </div>
             <div class="form-field">
-              <label for="rf-out-date">Fecha OUT (Salida)</label>
+              <label for="rf-out-date">Fecha de salida (opcional)</label>
               <input type="date" id="rf-out-date" class="text-input mono" />
             </div>
             <div class="form-field">

@@ -12,7 +12,7 @@ export function printActiveModuleSheet(ctx) {
   const tab = ui.activeTab;
 
   if (tab === 'recepcion') {
-    printRoot.innerHTML = buildReceptionPrintHtml(db);
+    printRoot.innerHTML = buildReceptionPrintHtml(db, ui.recepcionDate || db.settings.activeDate);
   } else if (tab === 'bebidas') {
     printRoot.innerHTML = buildBeveragesPrintHtml(db);
   } else {
@@ -113,8 +113,8 @@ function buildRoomingPrintHtml(db) {
   `;
 }
 
-function buildReceptionPrintHtml(db) {
-  const log = ensureDayReceptionLog(db, db.settings.activeDate);
+function buildReceptionPrintHtml(db, date) {
+  const log = ensureDayReceptionLog(db, date);
   const padRows = (arr, minLen = 5) => {
     const copy = [...arr];
     while (copy.length < minLen) copy.push(null);
@@ -147,7 +147,7 @@ function buildReceptionPrintHtml(db) {
       .join('');
 
   return `
-    <div class="official-print-title">REPORTE DE RECEPCIÓN ARI'S III — ${esc(formatDateDMY(db.settings.activeDate))}</div>
+    <div class="official-print-title">REPORTE DE RECEPCIÓN ARI'S III — ${esc(formatDateDMY(date))}</div>
     <table class="official-grid-table">
       <thead>
         <tr><th colspan="6">INGRESO</th></tr>

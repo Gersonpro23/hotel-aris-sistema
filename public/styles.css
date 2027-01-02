@@ -1895,3 +1895,12 @@ textarea {
   .card-DISPONIBLE .room-card-guest { display: none; }
   .room-card { min-height: 0; gap: 8px; }
 }
+
+.shift-pill:disabled { cursor: default; }
+#app-shell:not(.is-admin) #btn-reset-clean,
+#app-shell:not(.is-admin) #btn-reset-demo { display: none; }
+.checkout-alerts { display: flex; flex-direction: column; gap: 6px; padding: 12px 20px 0; max-height: 190px; overflow-y: auto; }
+.checkout-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: var(--st-sucio-bg); border: 1px solid var(--st-sucio-bd); }
+.checkout-alert span { flex: 1; min-width: 220px; }
+.checkout-alert.late { background: var(--st-bloqueado-bg); border-color: var(--st-bloqueado-bd); }
+@media print { .checkout-alerts { display: none; } }

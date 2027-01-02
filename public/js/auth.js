@@ -38,7 +38,7 @@ export const DEFAULT_USERS = [
 ];
 
 let clockInterval = null;
-let selectedLoginShift = 'A';
+let selectedLoginShift = '';
 
 export function getUsersFromDb(db) {
   const custom = db?.settings?.users;
@@ -113,8 +113,7 @@ export function showLoginScreen(ctx) {
   document.getElementById('login-error-msg').hidden = true;
   document.getElementById('login-password').value = '';
 
-  const currentShift = ctx.db?.settings?.activeShift || 'A';
-  setLoginShiftUI(currentShift);
+  setLoginShiftUI(''); // siempre hay que elegir el turno
 
   updateLiveLoginClock();
   if (clockInterval) clearInterval(clockInterval);
@@ -132,6 +131,16 @@ export function showAuthenticatedApp(ctx, session) {
   document.getElementById('app-shell').hidden = false;
   renderSessionHeader(session);
   ctx.renderAll();
+}
+
+function applySession(ctx, session) {
+  const { settings } = ctx.db;
+  settings.activeShift = session.shift;
+  if (!settings.receptionists) settings.receptionists = {};
+  settings.receptionists[session.shift] = session.displayName;
+  const dayShift = ctx.db.beverageReports?.[settings.activeDate]?.[session.shift];
+  if (dayShift) dayShift.receptionist = session.displayName;
+  document.getElementById('app-shell').classList.toggle('is-admin', session.username === 'admin');
 }
 
 export function initAuthFlow(ctx, onAuthenticated) {
@@ -195,9 +204,10 @@ export function initAuthFlow(ctx, onAuthenticated) {
       (u) => String(u.username).toLowerCase() === rawUser && String(u.password) === rawPass
     );
 
-    if (!matched) {
+    if (!matched || !selectedLoginShift) {
       const errEl = document.getElementById('login-error-msg');
       const card = document.getElementById('login-card-box');
+      errEl.textContent = !matched ? 'Usuario o contraseña incorrectos.' : 'Elige tu turno para poder ingresar.';
       errEl.hidden = false;
       card.classList.remove('shake');
       void card.offsetWidth;
@@ -218,15 +228,7 @@ export function initAuthFlow(ctx, onAuthenticated) {
     saveActiveSession(session);
 
     // Sincronizar turno seleccionado y recepcionista si es personal de turno
-    ctx.db.settings.activeShift = selectedLoginShift;
-    if (matched.username !== 'admin') {
-      if (!ctx.db.settings.receptionists) ctx.db.settings.receptionists = {};
-      ctx.db.settings.receptionists[selectedLoginShift] = matched.displayName;
-      const dayRep = ctx.db.beverageReports?.[ctx.db.settings.activeDate];
-      if (dayRep && dayRep[selectedLoginShift]) {
-        dayRep[selectedLoginShift].receptionist = matched.displayName;
-      }
-    }
+    applySession(ctx, session);
 
     await ctx.persistSilent();
     showAuthenticatedApp(ctx, session);
@@ -243,7 +245,8 @@ export function initAuthFlow(ctx, onAuthenticated) {
 
   // Comprobar si ya hay sesión activa en la ventana actual
   const existing = getActiveSession();
-  if (existing) {
+  if (existing?.shift) {
+    applySession(ctx, existing);
     showAuthenticatedApp(ctx, existing);
     if (onAuthenticated) onAuthenticated(existing);
   } else {

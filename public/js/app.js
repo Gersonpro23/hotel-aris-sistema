@@ -1,6 +1,6 @@
 import { Backend } from './api.js';
-import { showToast, esc } from './utils.js';
-import { renderRoomingView, openRoomModal, initRoomingForms } from './rooming.js';
+import { showToast, esc, localISODate } from './utils.js';
+import { renderRoomingView, openRoomModal, initRoomingForms, renderCheckoutAlerts } from './rooming.js';
 import { renderReceptionView, openManualReceptionModal, initReceptionForm } from './recepcion.js';
 import { renderBeveragesView, initBeverageToolbar, ensureDayBeverages } from './bebidas.js';
 import { renderMaintenanceView } from './maintenance.js';
@@ -34,7 +34,9 @@ const ctx = {
     if (toastMessage) showToast(toastMessage);
   },
   renderAll() {
+    syncToday();
     syncHeaderControls();
+    renderCheckoutAlerts(ctx);
     renderRoomingView(ctx);
     renderReceptionView(ctx);
     renderBeveragesView(ctx);
@@ -44,6 +46,15 @@ const ctx = {
   },
   triggerUpdateCheck
 };
+
+// La fecha operativa siempre es la de la PC
+function syncToday() {
+  const today = localISODate();
+  if (ctx.db.settings.activeDate === today) return false;
+  ctx.db.settings.activeDate = today;
+  ensureDayBeverages(ctx.db, today);
+  return true;
+}
 
 function syncHeaderControls() {
   const { db, appInfo } = ctx;
@@ -222,34 +233,9 @@ function bindGlobalEvents() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  document.getElementById('active-date-input').addEventListener('change', async (e) => {
-    if (!e.target.value) return;
-    ctx.db.settings.activeDate = e.target.value;
-    ensureDayBeverages(ctx.db, e.target.value);
-    await ctx.persistAndRender(`Fecha operativa cambiada a ${e.target.value}`);
-  });
-
-  document.querySelectorAll('.shift-pill').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      ctx.db.settings.activeShift = btn.dataset.shift;
-      await ctx.persistAndRender(`Turno activo: TURNO "${btn.dataset.shift}"`);
-    });
-  });
-
-  document.getElementById('active-receptionist-input').addEventListener('change', async (e) => {
-    const val = e.target.value.trim().toUpperCase();
-    const sh = ctx.db.settings.activeShift || 'A';
-    if (!ctx.db.settings.receptionists) ctx.db.settings.receptionists = {};
-    ctx.db.settings.receptionists[sh] = val;
-
-    if (val && Array.isArray(ctx.db.settings.staffList) && !ctx.db.settings.staffList.includes(val)) {
-      ctx.db.settings.staffList.push(val);
-    }
-
-    const dayRep = ensureDayBeverages(ctx.db, ctx.db.settings.activeDate);
-    if (dayRep[sh]) dayRep[sh].receptionist = val;
-
-    await ctx.persistAndRender(`Recepcionista de Turno "${sh}": ${val}`);
+  document.getElementById('recepcion-date').addEventListener('change', (e) => {
+    ctx.ui.recepcionDate = e.target.value;
+    renderReceptionView(ctx);
   });
 
   document.getElementById('room-search-input').addEventListener('input', (e) => {
@@ -369,6 +355,18 @@ async function bootstrap() {
   initReceptionForm(ctx);
   initBeverageToolbar(ctx);
   bindGlobalEvents();
+
+  if (syncToday()) await ctx.persistSilent();
+
+  // Revisa cambio de día y salidas pendientes sin recargar la página
+  setInterval(async () => {
+    if (syncToday()) {
+      await ctx.persistSilent();
+      ctx.renderAll();
+    } else {
+      renderCheckoutAlerts(ctx);
+    }
+  }, 10000);
 
   initAuthFlow(ctx, () => {
     if (!updateCheckedThisBoot && ctx.db.settings?.updateConfig?.checkOnStartup !== false) {
