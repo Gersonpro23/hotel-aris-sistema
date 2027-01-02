@@ -1,9 +1,9 @@
-import { esc, formatDateDMY, formatMoneyAlways, getCurrentTime12h, uid, askConfirm, localISODate } from './utils.js';
+import { esc, formatDateDMY, formatMoneyAlways, getCurrentTime12h, uid, askConfirm, jornadaISO } from './utils.js';
 import { ensureDayReceptionLog } from './rooming.js';
 
 export function renderReceptionView(ctx) {
   const { db, ui } = ctx;
-  const viewDate = ui.recepcionDate || localISODate();
+  const viewDate = ui.recepcionDate || jornadaISO();
   const log = db.receptionLogs?.[viewDate] || { ingresos: [], salidas: [], cambios: [] };
   document.getElementById('recepcion-date').value = viewDate;
   const shiftFilter = ui.recepcionShiftFilter || 'ALL';

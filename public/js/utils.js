@@ -86,3 +86,8 @@ export function askConfirm(message, okLabel = 'Sí, continuar') {
     dlg.showModal();
   });
 }
+
+// La jornada va de 7:00 AM a 7:00 AM: el Turno C (11 PM - 7 AM) pertenece al día en que empieza
+export function jornadaISO(now = new Date()) {
+  return localISODate(new Date(now.getTime() - 7 * 60 * 60 * 1000));
+}

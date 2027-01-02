@@ -1,5 +1,5 @@
 import { Backend } from './api.js';
-import { showToast, esc, localISODate } from './utils.js';
+import { showToast, esc, jornadaISO } from './utils.js';
 import { renderRoomingView, openRoomModal, initRoomingForms, renderCheckoutAlerts } from './rooming.js';
 import { renderReceptionView, openManualReceptionModal, initReceptionForm } from './recepcion.js';
 import { renderBeveragesView, initBeverageToolbar, ensureDayBeverages } from './bebidas.js';
@@ -47,9 +47,9 @@ const ctx = {
   triggerUpdateCheck
 };
 
-// La fecha operativa siempre es la de la PC
+// La fecha de los reportes es la jornada según el reloj de la PC
 function syncToday() {
-  const today = localISODate();
+  const today = jornadaISO();
   if (ctx.db.settings.activeDate === today) return false;
   ctx.db.settings.activeDate = today;
   ensureDayBeverages(ctx.db, today);
