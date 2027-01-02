@@ -13,7 +13,7 @@ const ctx = {
   pendingUpdate: null,
   ui: {
     activeTab: 'rooming',
-    roomingViewMode: 'table',
+    roomingViewMode: 'cards',
     statusFilter: 'ALL',
     floorFilter: 'ALL',
     searchQuery: '',

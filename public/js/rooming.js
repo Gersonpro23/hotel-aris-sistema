@@ -71,6 +71,8 @@ export function renderRoomingView(ctx) {
     });
   });
 
+  document.getElementById('btn-clean-all-dirty').hidden = counts.SUCIO === 0;
+
   // Filtrado por texto, piso y estado
   const q = (ui.searchQuery || '').trim().toLowerCase();
   const filtered = rooms.filter((r) => {
@@ -535,6 +537,7 @@ export function openRoomModal(ctx, roomNum, mode = 'edit') {
   };
 
   modal.dataset.mode = mode;
+  document.getElementById('room-form').classList.remove('show-all');
   populateFields(roomNum || db.rooms[0].number, mode);
 
   selectRoom.onchange = () => {

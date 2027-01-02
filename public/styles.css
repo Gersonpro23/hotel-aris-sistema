@@ -1857,3 +1857,41 @@ textarea {
     padding: 24px 20px;
   }
 }
+
+/* ===== Vista simplificada ===== */
+@media screen {
+  .login-viewport { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 100vh; background: var(--bg-canvas); padding: 20px; }
+  .login-viewport[hidden] { display: none; }
+  .login-showcase { background: none; color: var(--ink-primary); padding: 0; min-height: 0; flex: 0; text-align: center; overflow: visible; }
+  .login-showcase-top, .login-clock-bar, .login-divider-rule, .login-legal, .login-showcase::before, .login-showcase::after { display: none; }
+  .login-brand-center { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; }
+  .login-brand-center h1 { color: var(--ink-primary); margin: 0; font-size: 24px; }
+  .login-logo-placeholder { margin: 0; }
+  .login-panel-wrap { flex: 0; width: 100%; max-width: 400px; padding: 0; background: none; min-height: 0; }
+  .login-card { width: 100%; }
+
+  .brand-subtitle, .session-user-role, .tab-count, .save-indicator { display: none; }
+
+  .status-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+  .status-strip .stat-tile { flex: 0 0 auto; gap: 12px; padding: 6px 14px; border-radius: 999px; }
+  .status-strip .stat-sub { display: none; }
+  .status-strip .stat-value { font-size: 16px; }
+  #view-rooming .panel-title-group { display: none; }
+
+  .floors-grid-container { display: flex; flex-direction: column; gap: 14px; }
+  .rooms-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .room-card { cursor: pointer; }
+  .room-card .room-type-badge, .room-card-meta, .room-card-footer > .mono { display: none; }
+  .room-card-footer { justify-content: flex-end; }
+  .room-card.card-OCUPADA .row-actions .btn:not(:first-child),
+  .room-card.card-RESERVA .row-actions .btn:not(:first-child),
+  .room-card.card-SUCIO .row-actions .btn:not(:first-child),
+  .room-card.card-BLOQUEADO .row-actions .btn:not(:first-child) { display: none; }
+
+  .btn-more { margin-bottom: 12px; }
+  #room-form:not(.show-all) .form-field:has(#rf-type, #rf-entry-type, #rf-nights, #rf-in-time, #rf-out-time, #rf-plan, #rf-company) { display: none; }
+}
+@media screen {
+  .card-DISPONIBLE .room-card-guest { display: none; }
+  .room-card { min-height: 0; gap: 8px; }
+}

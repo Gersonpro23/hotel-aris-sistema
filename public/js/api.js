@@ -7,7 +7,7 @@ import { createCleanDatabase, createSeedDatabase } from './seedData.js';
  */
 
 const isElectron = Boolean(window.hotelDesktop && window.hotelDesktop.isElectron);
-const LS_DB_KEY = 'hotel_aris_iii_db_v1';
+const LS_DB_KEY = 'hotel_aris_iii_db_v2';
 const LS_BACKUPS_KEY = 'hotel_aris_iii_backups_v1';
 
 function readLocalBackups() {
@@ -61,7 +61,7 @@ export const Backend = {
         if (parsed && Array.isArray(parsed.rooms)) return parsed;
       }
     } catch (_) {}
-    const initial = createSeedDatabase();
+    const initial = createCleanDatabase();
     try {
       localStorage.setItem(LS_DB_KEY, JSON.stringify(initial));
     } catch (_) {}

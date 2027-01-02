@@ -15,7 +15,7 @@ class HotelStorage {
 
   load() {
     if (!fs.existsSync(this.dbFile)) {
-      const initial = createSeedDatabase();
+      const initial = createCleanDatabase();
       this.save(initial, { createDailyBackup: true });
       return initial;
     }
